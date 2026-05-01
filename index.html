@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flowace PMM · Artifacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF6EE;
+    --bg-2: #F5EDDF;
+    --ink: #1A1A1A;
+    --ink-2: #4A4A4A;
+    --ink-3: #8A8A8A;
+    --orange: #E94E1B;
+    --orange-tint: #FFF1E8;
+    --line: rgba(26,26,26,0.08);
+    --line-2: rgba(26,26,26,0.16);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 80px 28px 120px; }
+  header { margin-bottom: 56px; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; color: var(--orange); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(38px, 5vw, 56px); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 14px; }
+  h1 .accent { color: var(--orange); }
+  .lede { font-size: 16px; color: var(--ink-2); margin: 0; max-width: 580px; }
+  .meta {
+    margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--line-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-3);
+    display: flex; gap: 18px; flex-wrap: wrap;
+  }
+  .meta strong { color: var(--ink); }
+
+  ol.artifacts { list-style: none; padding: 0; margin: 0; counter-reset: art; }
+  ol.artifacts > li {
+    counter-increment: art;
+    border-top: 1px solid var(--line);
+    padding: 24px 0;
+    display: grid; grid-template-columns: 48px 1fr auto; gap: 20px; align-items: center;
+    transition: background 0.12s ease;
+  }
+  ol.artifacts > li:last-child { border-bottom: 1px solid var(--line); }
+  ol.artifacts > li:hover { background: var(--bg-2); }
+  ol.artifacts > li::before {
+    content: counter(art, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--orange);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .a-body { min-width: 0; }
+  .a-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .a-name:hover { color: var(--orange); }
+  .a-desc {
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .a-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--ink-3);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  ol.artifacts > li:hover .a-arrow {
+    background: var(--orange);
+    color: white;
+    border-color: var(--orange);
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--line-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.7;
+  }
+  footer a { color: var(--ink-2); text-decoration: none; border-bottom: 1px dashed var(--ink-3); }
+  footer a:hover { color: var(--orange); border-bottom-color: var(--orange); }
+
+  @media (max-width: 600px) {
+    ol.artifacts > li { grid-template-columns: 32px 1fr; gap: 14px; }
+    ol.artifacts > li::before { font-size: 11px; }
+    .a-arrow { display: none; }
+    .a-name { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">PMM Assignment · May 2026</div>
+    <h1>Flowace<span class="accent">.</span></h1>
+    <p class="lede">Workforce intelligence employees actually endorse. Seven artifacts behind the deck.</p>
+    <div class="meta">
+      <span><strong>Simran Bhayana</strong></span>
+      <span><a href="https://simrankisuno.xyz" style="color: var(--ink-2); text-decoration: none; border-bottom: 1px dashed var(--ink-3);">simrankisuno.xyz</a></span>
+    </div>
+  </header>
+
+  <ol class="artifacts">
+    <li>
+      <div class="a-body">
+        <a class="a-name" href="Flowace_3D_Category_Map.html">3D Category Map</a>
+        <p class="a-desc">Eleven vendors plotted across surveillance posture, employee acceptability, and price floor. Drag to rotate. The white space.</p>
+      </div>
+      <a class="a-arrow" href="Flowace_3D_Category_Map.html">open ↗</a>
+    </li>
+
+    <li>
+      <div class="a-body">
+        <a class="a-name" href="Flowace_ICP_Competitor_Grid.html">Master ICP × Competitor Grid</a>
+        <p class="a-desc">Six ICPs, eleven vendors, eighteen dimensions. Toggle between ICP-fit and dimension views.</p>
+      </div>
+      <a class="a-arrow" href="Flowace_ICP_Competitor_Grid.html">open ↗</a>
+    </li>
+
+    <li>
+      <div class="a-body">
+        <a class="a-name" href="Flowace_GTM_Operating_System.html">GTM Operating System</a>
+        <p class="a-desc">Twelve sections. Workstreams, channel × funnel matrix, AI operating model, plays, sequences, 90-day roadmap, KPIs, RACI, budget, rules, loops.</p>
+      </div>
+      <a class="a-arrow" href="Flowace_GTM_Operating_System.html">open ↗</a>
+    </li>
+
+    <li>
+      <div class="a-body">
+        <a class="a-name" href="Flowace_Persona_Decision_Architecture.html">Persona Decision Architecture</a>
+        <p class="a-desc">Six ICPs across five dimensions. Where they live, when they buy, what triggers, what pulls, what closes. Click any row.</p>
+      </div>
+      <a class="a-arrow" href="Flowace_Persona_Decision_Architecture.html">open ↗</a>
+    </li>
+
+    <li>
+      <div class="a-body">
+        <a class="a-name" href="Flowace_Voice_Matrix.html">Messaging × Voice Matrix</a>
+        <p class="a-desc">Four pillars. Six surfaces. Two intentional voices, one neutral baseline. Example copy per cell.</p>
+      </div>
+      <a class="a-arrow" href="Flowace_Voice_Matrix.html">open ↗</a>
+    </li>
+
+    <li>
+      <div class="a-body">
+        <a class="a-name" href="Flowace_CRM_Funnel_Map.html">CRM + Funnel Automation Map</a>
+        <p class="a-desc">Lead routing as code. Behavioral triggers. Hybrid model with five motions. Pipeline, owners, feedback loop.</p>
+      </div>
+      <a class="a-arrow" href="Flowace_CRM_Funnel_Map.html">open ↗</a>
+    </li>
+
+    <li>
+      <div class="a-body">
+        <a class="a-name" href="Flowace_BPO_LP.html">BPO/KPO Landing Page</a>
+        <p class="a-desc">Primary persona LP. Eight sections, every callout earns its place. Productivity Quadrant + HRIS depth + Margin Diagnostic.</p>
+      </div>
+      <a class="a-arrow" href="Flowace_BPO_LP.html">open ↗</a>
+    </li>
+  </ol>
+
+  <footer>
+    Flowace PMM Assignment · April 27 to May 1, 2026 · Built for the take-home.
+  </footer>
+</div>
+
+</body>
+</html>
