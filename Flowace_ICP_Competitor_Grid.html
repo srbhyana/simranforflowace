@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Master ICP × Competitor Grid · Flowace PMM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF6EE;
+    --bg-2: #F5EDDF;
+    --ink: #1A1A1A;
+    --ink-2: #4A4A4A;
+    --ink-3: #8A8A8A;
+    --orange: #E94E1B;
+    --orange-soft: #FCE4D6;
+    --orange-tint: #FFF1E8;
+    --green: #2E7D5B;
+    --line: rgba(26,26,26,0.08);
+    --line-2: rgba(26,26,26,0.16);
+    --shadow: 0 1px 2px rgba(26,26,26,0.04), 0 8px 32px rgba(26,26,26,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1480px; margin: 0 auto; padding: 0 28px; }
+
+  header { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; color: var(--orange); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 14px; }
+  h1 .accent { color: var(--orange); }
+  .lede { font-size: 17px; color: var(--ink-2); max-width: 820px; margin: 0; }
+
+  /* CONTROLS */
+  .controls {
+    display: flex; gap: 24px; flex-wrap: wrap; align-items: center;
+    padding: 24px 0; border-bottom: 1px solid var(--line);
+  }
+  .control-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .control-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); margin-right: 4px; }
+  .pill {
+    padding: 7px 14px; border-radius: 999px; background: var(--bg-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-2);
+    cursor: pointer; transition: all 0.12s ease; border: none;
+    font-weight: 500;
+  }
+  .pill.active { background: var(--ink); color: var(--bg); }
+  .pill:hover:not(.active) { background: var(--line-2); }
+
+  /* GRID */
+  .grid-wrap { padding: 32px 0; overflow-x: auto; }
+  table.icp-grid {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: white; border-radius: 14px;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+    min-width: 1380px; overflow: hidden;
+  }
+  .icp-grid thead th {
+    background: var(--bg-2); padding: 14px 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-3); font-weight: 500; text-align: center;
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5;
+  }
+  .icp-grid thead th.flowace-col { background: var(--orange-tint); color: var(--orange); font-weight: 700; font-size: 12px; }
+  .icp-grid thead th.icp-th { text-align: left; min-width: 230px; font-size: 12px; color: var(--ink); }
+  .icp-grid tbody td {
+    padding: 16px 12px; vertical-align: middle; text-align: center;
+    border-bottom: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--ink-2); transition: background 0.12s ease;
+  }
+  .icp-grid tbody tr:last-child td { border-bottom: none; }
+  .icp-grid tbody tr:hover { background: var(--bg-2); }
+  .icp-grid tbody td.flowace-col { background: var(--orange-tint); font-weight: 600; }
+  .icp-grid tbody td.icp-cell {
+    text-align: left; padding: 16px 18px;
+    background: white; vertical-align: top;
+  }
+  .icp-name-stacked { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; line-height: 1.3; }
+  .icp-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-3); }
+  .tier-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 4px; display: inline-block; }
+  .tier-tag.t2 { color: #2D3F8B; }
+
+  /* FIT INDICATOR */
+  .fit { font-weight: 600; font-size: 13px; }
+  .fit.high { color: var(--orange); }
+  .fit.med { color: var(--ink); }
+  .fit.low { color: var(--ink-3); }
+  .fit-bar {
+    display: inline-block; width: 38px; height: 6px; border-radius: 3px;
+    background: var(--line); position: relative; vertical-align: middle; margin-left: 6px;
+  }
+  .fit-bar::before {
+    content: ""; position: absolute; left: 0; top: 0; height: 100%; border-radius: 3px;
+  }
+  .fit.high .fit-bar::before { width: 90%; background: var(--orange); }
+  .fit.med .fit-bar::before { width: 55%; background: var(--ink-2); }
+  .fit.low .fit-bar::before { width: 22%; background: var(--ink-3); }
+
+  /* DIMENSION VIEW */
+  .grid-toggle { margin-bottom: 18px; }
+  .dim-table .dim-name { text-align: left; padding-left: 18px; font-family: 'Inter', sans-serif; font-size: 13px; color: var(--ink); font-weight: 500; min-width: 220px; background: white; }
+  .yes { color: var(--orange); font-weight: 700; }
+  .no { color: var(--ink-3); }
+  .partial { color: var(--ink-2); }
+
+  /* INSIGHT FOOTER */
+  .insight-section { padding: 48px 0 80px; border-top: 1px solid var(--line); }
+  .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 800px) { .insight-grid { grid-template-columns: 1fr; } }
+  .insight-card {
+    background: white; border-radius: 14px; padding: 24px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .insight-card h3 { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin: 0 0 12px; }
+  .insight-card p { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0 0 12px; }
+  .insight-card p strong { color: var(--ink); }
+
+  /* annotation */
+  .annotation-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: var(--ink); color: var(--bg);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--orange);
+  }
+  .annotation-bar .label { color: var(--orange); font-weight: 600; }
+  .annotation-bar a { color: var(--bg); text-decoration: none; opacity: 0.7; }
+  body { padding-bottom: 44px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">Artifact 2 · Master ICP × Competitor Grid</div>
+    <h1>Six ICPs. Eleven vendors.<br/><span class="accent">One mega-grid.</span></h1>
+    <p class="lede">Two views. ICP-Fit shows which vendor wins each ICP on the dimensions that matter to that buyer. Dimension shows raw capability across vendors regardless of buyer. Both rendered from the same underlying scoring.</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <div class="control-group">
+      <span class="control-label">View</span>
+      <button class="pill active" data-view="icp">ICP × Vendor Fit</button>
+      <button class="pill" data-view="dim">Dimension × Vendor</button>
+    </div>
+    <div class="control-group" id="dim-filter" style="display:none;">
+      <span class="control-label">Group</span>
+      <button class="pill active" data-dim="all">All dimensions</button>
+      <button class="pill" data-dim="price">Price + Trust</button>
+      <button class="pill" data-dim="product">Product depth</button>
+      <button class="pill" data-dim="india">India-specific</button>
+      <button class="pill" data-dim="ai">AI + AEO posture</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid-wrap">
+  <div class="container">
+    <table class="icp-grid" id="icp-table">
+      <!-- populated by JS -->
+    </table>
+  </div>
+</div>
+
+<section class="insight-section">
+  <div class="container">
+    <div class="eyebrow">Reading the grid</div>
+    <h1 style="font-size: 32px; margin-bottom: 32px;">What the matrix actually tells us</h1>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <h3>Tier 1 ICPs (cash flow)</h3>
+        <p><strong>BPO/KPO Ops Head:</strong> Flowace wins 9/10 dimensions. The two we lose (AI peer-benchmarking, capacity planning) are not the deciding factors at this scale and price point.</p>
+        <p><strong>IT Services Delivery Head:</strong> Flowace wins on Jira-native + Privacy Mode + price. Loses on advanced capacity modeling (Insightful's edge).</p>
+        <p><strong>Healthcare RCM:</strong> Flowace wins on HIPAA + ISO + role-based productivity. No competitor has both India delivery and US healthcare compliance posture.</p>
+      </div>
+      <div class="insight-card">
+        <h3>Tier 2 + Tier 3</h3>
+        <p><strong>Modern Services COO:</strong> Flowace wins on employee acceptability + price. Loses on US enterprise brand recognition (ActivTrak still owns this) and capacity depth (Insightful).</p>
+        <p><strong>Staffing Founder:</strong> Flowace wins outright. No competitor builds for this segment at this price.</p>
+        <p><strong>Legal/Accounting Partner:</strong> Flowace wins on on-prem availability + price. Specialized legal-only vendors (Clio's time tracking) win on legal-specific workflow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="annotation-bar">
+  <div><span class="label">ARTIFACT 2 · MASTER ICP × COMPETITOR GRID</span> · Flowace PMM Assignment</div>
+  <div><a href="#" onclick="document.querySelector('.annotation-bar').style.display='none'; document.body.style.paddingBottom='0'; return false;">hide ↗</a></div>
+</div>
+
+<script>
+const VENDORS = ['Flowace', 'Time Doctor', 'Hubstaff', 'ActivTrak', 'Insightful', 'Teramind', 'Toggl', 'Harvest', 'Clockify', 'We360', 'TimeChamp'];
+
+// ICP-fit scores (0-3): 0 = none, 1 = low, 2 = medium, 3 = high
+// Methodology: per-ICP weighted score on dimensions that matter to that ICP
+const ICP_FIT = [
+  {
+    name: 'BPO/KPO Ops Head',
+    meta: '100-500 seats · India + PH',
+    tier: 'tier 1 · primary',
+    tierClass: 't1',
+    scores: [3, 2, 2, 1, 1, 2, 0, 0, 0, 2, 2],
+    notes: 'India HRIS depth + price floor + founder access wins this outright. Time Doctor has scale but loses on payroll integration depth.'
+  },
+  {
+    name: 'IT Services Delivery Head',
+    meta: '50-300 engineers',
+    tier: 'tier 1',
+    tierClass: 't1',
+    scores: [3, 2, 2, 2, 3, 2, 1, 1, 1, 1, 1],
+    notes: 'Jira/Azure DevOps native + Privacy Mode + price wins. Insightful wins on capacity planning depth alone.'
+  },
+  {
+    name: 'Healthcare RCM Operations',
+    meta: 'Indian RCM serving US',
+    tier: 'tier 1 · wedge',
+    tierClass: 't1',
+    scores: [3, 2, 1, 1, 1, 2, 0, 0, 0, 1, 1],
+    notes: 'HIPAA posture + ISO + role-based productivity wins. No competitor has both India delivery and US healthcare compliance ready.'
+  },
+  {
+    name: 'Modern Services COO',
+    meta: 'US/UK/EU mid-market',
+    tier: 'tier 2 · brand',
+    tierClass: 't2',
+    scores: [2, 2, 2, 3, 3, 2, 2, 2, 1, 0, 0],
+    notes: 'ActivTrak still wins US enterprise brand. Insightful wins capacity depth. Flowace wins employee acceptability + price.'
+  },
+  {
+    name: 'Staffing Agency Founder',
+    meta: '5-50 recruiters',
+    tier: 'tier 3',
+    tierClass: 't3',
+    scores: [3, 2, 2, 1, 1, 1, 2, 2, 2, 1, 1],
+    notes: 'No competitor optimizes for this segment. Flowace wins on auto-billing recovery + 7-day deploy + founder onboarding.'
+  },
+  {
+    name: 'Legal / Accounting Partner',
+    meta: '10-50 fee-earners',
+    tier: 'tier 3',
+    tierClass: 't3',
+    scores: [2, 2, 2, 2, 1, 2, 3, 3, 2, 0, 0],
+    notes: 'Toggl + Harvest still win document-led legal/accounting buying behavior. Flowace wins on-prem + price.'
+  }
+];
+
+const DIMENSIONS = [
+  // group: price+trust
+  { name: 'Entry price ($/user/mo)', group: 'price', values: ['$1.99', '$5.90', '$7.00', '$10.00', '$8.00', '$11.25', '$10.99', '$11.00', '$3.99', '$1.99', '$1.99'] },
+  { name: 'ISO 27001:2022', group: 'price', values: ['Yes', 'Yes', 'Partial', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No', 'No', 'No'] },
+  { name: 'SOC 2 Type II', group: 'price', values: ['Roadmap', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No', 'No', 'No'] },
+  { name: 'GDPR posture', group: 'price', values: ['Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Partial', 'Partial', 'Partial'] },
+  { name: 'On-prem deployment', group: 'price', values: ['Yes', 'No', 'No', 'No', 'No', 'Yes', 'No', 'No', 'No', 'No', 'No'] },
+  // group: product depth
+  { name: 'Productivity Quadrant view', group: 'product', values: ['Yes', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No'] },
+  { name: 'Privacy Mode (employee-controlled)', group: 'product', values: ['Yes', 'No', 'Partial', 'Partial', 'No', 'No', 'Partial', 'Partial', 'Partial', 'No', 'No'] },
+  { name: 'Silent vs Interactive deploy toggle', group: 'product', values: ['Yes', 'Partial', 'Partial', 'No', 'No', 'Yes', 'No', 'No', 'No', 'No', 'No'] },
+  { name: 'Burnout Hours alert', group: 'product', values: ['Yes', 'No', 'No', 'Yes', 'Yes', 'No', 'No', 'No', 'No', 'No', 'No'] },
+  { name: 'Capacity planning depth', group: 'product', values: ['Light', 'Light', 'Light', 'Strong', 'Strong', 'Med', 'No', 'No', 'No', 'No', 'No'] },
+  { name: 'Founder-led onboarding', group: 'product', values: ['Yes', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No'] },
+  // group: India-specific
+  { name: 'Indian HRIS integrations', group: 'india', values: ['50+', '0', '0', '0', '0', '0', '0', '0', '0', '5+', '3+'] },
+  { name: 'Indian payroll rails (RazorpayX, Cashfree)', group: 'india', values: ['Yes', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'Partial', 'Partial'] },
+  { name: 'India + PH BPO references', group: 'india', values: 'Strong,Some,Some,Few,Few,Few,Few,Few,Few,Some,Some'.split(',') },
+  // group: AI + AEO
+  { name: 'AI peer-benchmarking', group: 'ai', values: ['No', 'Yes (260K)', 'No', 'Partial', 'No', 'No', 'No', 'No', 'No', 'No', 'No'] },
+  { name: 'Structured pricing JSON for AEO', group: 'ai', values: ['Roadmap', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No'] },
+  { name: 'Deep technical docs', group: 'ai', values: ['Med', 'Strong', 'Med', 'Med', 'Light', 'Med', 'Strong', 'Strong', 'Med', 'Light', 'Light'] },
+  { name: 'Share of Model baseline', group: 'ai', values: ['Tracked', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No', 'No'] }
+];
+
+let currentView = 'icp';
+let currentDim = 'all';
+
+function fitClass(score) {
+  if (score >= 3) return 'high';
+  if (score >= 2) return 'med';
+  return 'low';
+}
+function fitLabel(score) {
+  if (score >= 3) return 'Strong fit';
+  if (score >= 2) return 'Med fit';
+  if (score >= 1) return 'Low fit';
+  return 'No fit';
+}
+
+function renderICPView() {
+  const html = `
+    <thead>
+      <tr>
+        <th class="icp-th">ICP</th>
+        ${VENDORS.map((v, i) => `<th class="${i === 0 ? 'flowace-col' : ''}">${v}</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${ICP_FIT.map(icp => `
+        <tr>
+          <td class="icp-cell">
+            <div class="tier-tag ${icp.tierClass}">${icp.tier}</div>
+            <div class="icp-name-stacked">${icp.name}</div>
+            <div class="icp-meta">${icp.meta}</div>
+          </td>
+          ${icp.scores.map((s, i) => `
+            <td class="${i === 0 ? 'flowace-col' : ''}">
+              <span class="fit ${fitClass(s)}">
+                ${fitLabel(s)}
+                <span class="fit-bar"></span>
+              </span>
+            </td>
+          `).join('')}
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+  document.getElementById('icp-table').innerHTML = html;
+}
+
+function renderDimView() {
+  const filtered = currentDim === 'all' ? DIMENSIONS : DIMENSIONS.filter(d => d.group === currentDim);
+  const html = `
+    <thead>
+      <tr>
+        <th class="icp-th">Dimension</th>
+        ${VENDORS.map((v, i) => `<th class="${i === 0 ? 'flowace-col' : ''}">${v}</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${filtered.map(d => `
+        <tr>
+          <td class="dim-name">${d.name}</td>
+          ${d.values.map((v, i) => {
+            const isWin = i === 0 && (v === 'Yes' || v.includes('50+') || v === 'Strong' || v === 'Tracked');
+            const cls = i === 0 ? 'flowace-col' : '';
+            const valClass = v === 'Yes' || v === 'Strong' ? 'yes' : v === 'No' ? 'no' : 'partial';
+            return `<td class="${cls}"><span class="${valClass}">${v}</span></td>`;
+          }).join('')}
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+  document.getElementById('icp-table').innerHTML = html;
+  document.getElementById('icp-table').classList.add('dim-table');
+}
+
+function render() {
+  if (currentView === 'icp') {
+    document.getElementById('dim-filter').style.display = 'none';
+    document.getElementById('icp-table').classList.remove('dim-table');
+    renderICPView();
+  } else {
+    document.getElementById('dim-filter').style.display = 'flex';
+    renderDimView();
+  }
+}
+
+document.querySelectorAll('[data-view]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    currentView = b.dataset.view;
+    render();
+  });
+});
+document.querySelectorAll('[data-dim]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-dim]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    currentDim = b.dataset.dim;
+    render();
+  });
+});
+render();
+</script>
+
+</body>
+</html>

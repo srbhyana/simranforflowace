@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Persona Decision Architecture · Flowace PMM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF6EE;
+    --bg-2: #F5EDDF;
+    --ink: #1A1A1A;
+    --ink-2: #4A4A4A;
+    --ink-3: #8A8A8A;
+    --orange: #E94E1B;
+    --orange-soft: #FCE4D6;
+    --orange-tint: #FFF1E8;
+    --line: rgba(26,26,26,0.08);
+    --line-2: rgba(26,26,26,0.16);
+    --shadow: 0 1px 2px rgba(26,26,26,0.04), 0 8px 32px rgba(26,26,26,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .syne { font-family: 'Syne', sans-serif; letter-spacing: -0.02em; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+
+  /* HEADER */
+  header { padding: 56px 0 36px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; color: var(--orange); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 14px; }
+  h1 .accent { color: var(--orange); }
+  .lede { font-size: 18px; color: var(--ink-2); max-width: 780px; margin: 0; }
+  .legend-row {
+    display: flex; gap: 24px; flex-wrap: wrap; margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--line-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .legend-row strong { color: var(--ink); margin-right: 6px; }
+
+  /* MASTER GRID */
+  .grid-wrap { padding: 32px 0 12px; overflow-x: auto; }
+  table.master-grid {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: white; border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+    min-width: 1080px;
+  }
+  .master-grid thead th {
+    background: var(--bg-2); padding: 16px 18px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); font-weight: 500; text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  .master-grid thead th:first-child { color: var(--ink); font-weight: 600; }
+  .master-grid tbody td {
+    padding: 18px; vertical-align: top;
+    border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--ink-2);
+  }
+  .master-grid tbody tr:last-child td { border-bottom: none; }
+  .master-grid tbody tr.icp-row { cursor: pointer; transition: background 0.12s ease; }
+  .master-grid tbody tr.icp-row:hover { background: var(--bg-2); }
+  .master-grid tbody tr.icp-row.active { background: var(--orange-tint); }
+  .master-grid tbody tr.icp-row.active td { color: var(--ink); }
+  .icp-cell { min-width: 220px; }
+  .icp-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .icp-tier { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); }
+  .icp-tier.t1 { color: var(--orange); }
+  .icp-tier.t2 { color: #2D3F8B; }
+  .icp-tier.wedge { color: var(--orange); }
+  .where-tag {
+    display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    background: var(--bg-2); padding: 3px 8px; border-radius: 4px; margin: 2px 3px 2px 0;
+    color: var(--ink-2);
+  }
+  .reward-pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--orange); font-weight: 600;
+  }
+  .row-arrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-3);
+    transition: transform 0.2s ease;
+  }
+  .icp-row.active .row-arrow { transform: rotate(90deg); color: var(--orange); }
+
+  /* DETAIL PANEL */
+  .detail-shell { padding: 8px 0 80px; }
+  .detail-card {
+    background: white; border-radius: 18px; padding: 36px;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+    margin-bottom: 16px;
+    transition: opacity 0.2s ease;
+  }
+  .detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .detail-icp-name { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; color: var(--ink); margin: 0 0 8px; letter-spacing: -0.025em; }
+  .detail-tier-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange);
+    padding: 4px 10px; background: var(--orange-tint); border-radius: 999px;
+    display: inline-block; margin-bottom: 10px;
+  }
+  .detail-tier-tag.t2 { color: #2D3F8B; background: rgba(45,63,139,0.08); }
+  .detail-jtbd {
+    font-family: 'Syne', sans-serif; font-size: 19px; font-style: italic; font-weight: 500;
+    color: var(--ink); margin: 0; line-height: 1.4; max-width: 600px;
+  }
+  .detail-jtbd::before { content: "\""; color: var(--orange); font-weight: 700; margin-right: 4px; }
+  .detail-jtbd::after { content: "\""; color: var(--orange); font-weight: 700; margin-left: 2px; }
+  .detail-meta {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-3);
+    text-align: right; min-width: 200px; line-height: 1.7;
+  }
+  .detail-meta strong { color: var(--ink); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 800px) { .detail-grid { grid-template-columns: 1fr; gap: 24px; } }
+  .detail-block h3 {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--orange); font-weight: 600; margin: 0 0 12px;
+  }
+  .detail-block p { font-size: 14px; color: var(--ink-2); line-height: 1.55; margin: 0 0 12px; }
+  .detail-block ul { list-style: none; padding: 0; margin: 0; }
+  .detail-block ul li {
+    padding: 8px 0; padding-left: 22px; position: relative;
+    font-size: 14px; color: var(--ink-2); line-height: 1.5;
+    border-bottom: 1px dashed var(--line);
+  }
+  .detail-block ul li:last-child { border-bottom: none; }
+  .detail-block ul li::before {
+    content: ""; position: absolute; left: 0; top: 16px;
+    width: 8px; height: 8px; background: var(--orange); border-radius: 50%;
+  }
+  .detail-block ul.fears li { color: var(--ink); font-weight: 500; }
+  .detail-block ul.fears li::before { background: var(--ink); }
+  .detail-block ul.fears li small {
+    display: block; font-weight: 400; color: var(--ink-3);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 2px;
+  }
+
+  .signals-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;
+  }
+  .signal-card {
+    background: var(--bg-2); border-radius: 8px; padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-2);
+    line-height: 1.45;
+  }
+  .signal-card strong { color: var(--orange); display: block; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* INSIGHT FOOTER */
+  .insight-row {
+    margin-top: 28px; padding: 20px 22px;
+    background: var(--orange-tint); border-radius: 12px;
+    font-size: 14px; color: var(--ink); line-height: 1.55;
+    border-left: 3px solid var(--orange);
+  }
+  .insight-row strong { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 6px; }
+
+  /* annotation */
+  .annotation-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: var(--ink); color: var(--bg);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--orange);
+  }
+  .annotation-bar .label { color: var(--orange); font-weight: 600; }
+  .annotation-bar a { color: var(--bg); text-decoration: none; opacity: 0.7; }
+  @media (max-width: 600px) { .annotation-bar { font-size: 11px; padding: 8px 12px; } }
+
+  body { padding-bottom: 44px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">Artifact 4 · Persona Decision Architecture</div>
+    <h1>Where they live. When they buy.<br/>What pulls. <span class="accent">What closes.</span></h1>
+    <p class="lede">Six ICPs across five dimensions. Click any row to see the deep persona: title set, JTBD, three 11pm fears, buying signals, and the insight that makes the carrot work.</p>
+    <div class="legend-row">
+      <span><strong>Where</strong> channel attention density</span>
+      <span><strong>When</strong> the timing trigger that opens buying</span>
+      <span><strong>Trigger</strong> the observable signal we score in Clay</span>
+      <span><strong>Carrot</strong> the language that pulls them to a call</span>
+      <span><strong>Reward</strong> the proof that closes</span>
+    </div>
+  </div>
+</header>
+
+<div class="grid-wrap">
+  <div class="container">
+    <table class="master-grid">
+      <thead>
+        <tr>
+          <th>ICP</th>
+          <th>Where</th>
+          <th>When</th>
+          <th>Trigger</th>
+          <th>Carrot</th>
+          <th>Reward</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="grid-body">
+        <!-- populated by JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="detail-shell">
+  <div class="container">
+    <div class="detail-card" id="detail-card">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</div>
+
+<div class="annotation-bar">
+  <div><span class="label">ARTIFACT 4 · PERSONA DECISION ARCHITECTURE</span> · Flowace PMM Assignment · Simran Bhayana</div>
+  <div><a href="#" onclick="document.querySelector('.annotation-bar').style.display='none'; document.body.style.paddingBottom='0'; return false;">hide ↗</a></div>
+</div>
+
+<script>
+const ICPS = [
+  {
+    id: 'bpo',
+    name: 'BPO / KPO Ops Head',
+    tier: 'tier 1 · primary · cash flow',
+    tierClass: 't1',
+    where: ['LinkedIn (Ops Head groups)', 'Google search', 'BPO advisory (Everest, Gartner)', 'Glassdoor (signal-only)'],
+    when: 'Hiring spike (50+ agents). US client onboarding. Margin compression call from a client.',
+    trigger: 'Hiring 50+ agents · US client mention in JD · BuiltWith competitor stack · Recent funding',
+    carrot: 'Stop revenue leakage',
+    reward: 'Margin Diagnostic',
+    titleSet: 'COO · VP Operations · Delivery Head',
+    geography: 'India + Philippines',
+    team: '100-500 seats',
+    stack: 'Keka or Darwinbox or GreytHR + Excel',
+    jtbd: 'Defend my margin to the founder before the founder asks.',
+    fears: [
+      { f: 'Client billing audit', s: '11:14pm — margin renegotiated, founder asks why this came from them, not us.' },
+      { f: 'Key team lead resigns', s: '11:42pm — strongest lead just quit, retention will spike for three months.' },
+      { f: 'Night shift attendance gap', s: '11:58pm — half the agents WFH, no biometric trail, supervisor word vs agent word.' }
+    ],
+    signals: [
+      { k: 'Hiring velocity', v: '50+ open roles in last 30 days, "BPO" in JD' },
+      { k: 'Client mention', v: 'JDs reference "US client" or "offshore delivery"' },
+      { k: 'Stack signal', v: 'BuiltWith detects Time Doctor or Hubstaff' },
+      { k: 'Cultural signal', v: 'Glassdoor reviews mention "monitoring" or "tracking"' }
+    ],
+    insight: 'BPO Ops Heads do not buy productivity. They buy margin protection in a language their founder accepts. The 11pm fears are real and shared across every offshore BPO at scale. Land any one and the conversation moves.'
+  },
+  {
+    id: 'it',
+    name: 'IT Services Delivery Head',
+    tier: 'tier 1 · cash flow',
+    tierClass: 't1',
+    where: ['LinkedIn (Eng Manager groups)', 'Jira/Azure DevOps marketplaces', 'DevOps subreddits', 'GitHub Enterprise communities'],
+    when: 'Sprint slipping 2+ in a row. Senior engineer resignation. Capacity overrun on a strategic project.',
+    trigger: 'Hiring engineering managers · "Senior engineer" hiring spikes · Sprint health concerns · Contract overrun mentions',
+    carrot: 'Defend the sprint, capacity intelligence not surveillance',
+    reward: 'Sprint Capacity Diagnostic',
+    titleSet: 'VP Engineering · Delivery Director · Engineering Manager',
+    geography: 'India + Eastern Europe + Latin America',
+    team: '50-300 engineers',
+    stack: 'Jira · Azure DevOps · GitHub · Slack',
+    jtbd: 'Know which projects are bleeding before standup tells me.',
+    fears: [
+      { f: 'Sprint slipped 23% behind, why', s: 'Client escalation incoming, you had the data but not in one view.' },
+      { f: 'Senior engineer just resigned', s: 'Sustained burnout pattern visible 6 weeks earlier, no one watched.' },
+      { f: 'Project X over-allocated for 3 sprints', s: 'Capacity model says we are fine, reality says we are bleeding.' }
+    ],
+    signals: [
+      { k: 'Engineering hiring', v: 'Senior + staff engineer roles open >30 days' },
+      { k: 'Tooling signal', v: 'Jira + Azure DevOps + GitHub detected on stack' },
+      { k: 'Project signal', v: 'JD references "client delivery" or "offshore engineering"' },
+      { k: 'Voluntary mentions', v: 'LinkedIn posts about sprint health or attrition' }
+    ],
+    insight: 'IT Services Delivery Heads care about capacity and burnout, not activity. The Productivity Quadrant relabels Dead Leg as Burnout Risk for engineering culture. Privacy Mode is the cultural pre-empt the engineering buyer needs before they will deploy.'
+  },
+  {
+    id: 'rcm',
+    name: 'Healthcare RCM Operations',
+    tier: 'tier 1 · emerging wedge',
+    tierClass: 'wedge',
+    where: ['HFMA forums', 'RAC Monitor', 'Healthcare BPO publications', 'LinkedIn (RCM Ops groups)', 'AAPC + AHIMA networks'],
+    when: 'US healthcare client audit. Denial rate spike (14% → 17%+). New RCM contract requires productivity reporting.',
+    trigger: 'HIPAA mentions in JDs · US healthcare client mentions · Role-specific hires (denial specialists, AR analysts)',
+    carrot: 'Audit-ready in 30 days, defend compliance',
+    reward: 'State of RCM Productivity 2026 (ungated)',
+    titleSet: 'VP RCM Operations · RCM Delivery Head · Compliance Director',
+    geography: 'India RCM BPOs serving US healthcare',
+    team: '50-300 billers, AR analysts, denial specialists',
+    stack: 'Epic or Cerner integrations · Excel for productivity tracking',
+    jtbd: 'Prove our productivity to the US client before they audit us.',
+    fears: [
+      { f: 'US client audit findings', s: 'Compliance gap surfaces, contract at risk, founder wants it fixed yesterday.' },
+      { f: 'Denial rate climbing 14% → 17%+', s: 'Clinical revenue cycle suffering, clients renegotiating, no playbook.' },
+      { f: 'Night shift attendance unverified', s: 'Half the team works overnight US-aligned, no defensible trail.' }
+    ],
+    signals: [
+      { k: 'HIPAA in JD', v: 'Job posts reference HIPAA + role-based productivity' },
+      { k: 'Client signal', v: 'Mentions specific US healthcare client by name' },
+      { k: 'Role hires', v: 'Denial specialists, AR analysts, payment posters' },
+      { k: 'Compliance posts', v: 'LinkedIn mentions of audit, SOC 2, HIPAA' }
+    ],
+    insight: 'Healthcare RCM is the wedge where Flowace already has content gravity (4-5 RCM blogs ranking). Role-based productivity (claims per biller, denial-resolution velocity) is what makes us defensible here. The State of RCM Productivity 2026 report compounds the wedge for 12+ months.'
+  },
+  {
+    id: 'coo',
+    name: 'Modern Services COO',
+    tier: 'tier 2 · brand · ABM',
+    tierClass: 't2',
+    where: ['LinkedIn (executive groups)', 'Business publications (HBR, McKinsey)', 'Advisor circles (PE, advisory boards)', 'Conference attendance'],
+    when: 'Board pressure on workforce ROI. Hybrid restructure underway. ActivTrak quote frustration. Post-Series B headcount review.',
+    trigger: 'Workforce ROI mentions in board decks · Hybrid policy announcements · Monitoring vendor evaluations · Restructuring',
+    carrot: 'Workforce intelligence employees endorse',
+    reward: 'Workforce ROI Diagnostic',
+    titleSet: 'COO · Chief People Officer · VP Operations',
+    geography: 'US + UK + Europe mid-market',
+    team: '200-2000 hybrid workforce',
+    stack: 'Workday or Rippling · BambooHR · Tableau dashboards',
+    jtbd: 'Defend workforce decisions to the board without breaking the culture.',
+    fears: [
+      { f: 'Board asking for workforce ROI evidence', s: 'No defensible number, board sees you as not in control of the labor line.' },
+      { f: 'Employee backlash to monitoring', s: 'Glassdoor erupts, retention drops, recruiting cost spikes.' },
+      { f: 'Retention spike from cultural friction', s: 'Heritage employees leaving, the culture you protected is unraveling.' }
+    ],
+    signals: [
+      { k: 'Board signal', v: 'Public commentary on workforce productivity, hybrid strategy' },
+      { k: 'Vendor eval', v: 'Comparing ActivTrak, Insightful, Hubstaff in past 90 days' },
+      { k: 'Restructure signal', v: 'Layoff news, hybrid policy announcements, ROI reviews' },
+      { k: 'Cultural signal', v: 'Glassdoor reviews mention monitoring, culture, autonomy' }
+    ],
+    insight: 'Modern Services COOs are the brand-track buyer. Search ads do not work here. Founder content in advisory circles, reframe-and-publish theses (Transparency Premium, GCC + AI Economy), and peer COO references close this segment. Cycle is 6-9 months, not 30 days.'
+  },
+  {
+    id: 'staffing',
+    name: 'Staffing Agency Founder',
+    tier: 'tier 3 · founder-immediate',
+    tierClass: 't3',
+    where: ['LinkedIn (recruiting/staffing groups)', 'Staffing directories (Bullhorn, JobAdder ecosystems)', 'Twitter', 'Founder communities'],
+    when: 'Profitability dip. Client billing dispute. Recruiter under-billing discovered. Scaling past 10 recruiters.',
+    trigger: 'Hiring more recruiters · Retainer client mentions · Billing discrepancy posts · Founder hiring posts',
+    carrot: 'Bill every hour your recruiters already worked',
+    reward: 'Recruiter Productivity Audit',
+    titleSet: 'Founder · MD · CEO',
+    geography: 'India + UAE + UK',
+    team: '5-50 recruiters',
+    stack: 'Bullhorn or JobAdder · Excel',
+    jtbd: 'Bill what we already worked.',
+    fears: [
+      { f: 'Client questions hours billed', s: 'Trust hit, retainer renewal at risk, no defensible trail.' },
+      { f: 'Recruiter loaded but agency under-billed', s: '15-20% of work never made it to a timesheet, agency eats the loss.' },
+      { f: 'Retainer renewal in question', s: 'Margin too thin to absorb churn, founder is on the hook personally.' }
+    ],
+    signals: [
+      { k: 'Recruiter hires', v: 'Hiring 2+ recruiters in 60 days at <50 person agency' },
+      { k: 'Retainer mentions', v: 'Job ads mention "retainer client" or "performance fee"' },
+      { k: 'Founder voice', v: 'Founder LinkedIn posts about client work or billing' },
+      { k: 'Tool signal', v: 'BuiltWith detects Bullhorn, JobAdder, or no time tool' }
+    ],
+    insight: 'Staffing founders buy in 7 days when the carrot is concrete. The "auto-bill recovery" frame converts faster than productivity language. Founder onboarding closes the deal. Cycle: 7-14 days end to end.'
+  },
+  {
+    id: 'legal',
+    name: 'Legal / Accounting Partner',
+    tier: 'tier 3 · document-first',
+    tierClass: 't3',
+    where: ['Bar association content', 'Accounting publications (Accounting Today, JOA)', 'Partner-only forums', 'Conference circuits'],
+    when: 'Realization rate review. Year-end profitability check. Partner compensation negotiation.',
+    trigger: 'Realization rate drops · Profitability mentions · On-prem deployment requirements · Partner-track hiring',
+    carrot: 'Realization rate uplift 8-12%',
+    reward: 'Realization Rate Audit Framework',
+    titleSet: 'Managing Partner · Practice Lead · Senior Partner',
+    geography: 'US + UK + India + Singapore',
+    team: '10-50 fee-earners',
+    stack: 'PracticePanther or Clio (legal) · QuickBooks or Xero (accounting) · On-prem requirements',
+    jtbd: 'Capture the billable hours we already worked, defensibly.',
+    fears: [
+      { f: 'Realization rate below 90%', s: 'Compensation discussion gets ugly, partners blame each other for under-billing.' },
+      { f: 'Client billing question', s: 'Detailed audit request, no defensible time trail at task-level.' },
+      { f: 'Data residency concern', s: 'Cloud deployment fails compliance review, on-prem becomes table stakes.' }
+    ],
+    signals: [
+      { k: 'Realization signal', v: 'Public commentary or industry data shows firm below benchmark' },
+      { k: 'Compliance signal', v: 'Job ads or content mention on-prem, data residency, SOC 2' },
+      { k: 'Partner-track', v: 'Hiring senior associates or new partners' },
+      { k: 'Tool signal', v: 'PracticePanther, Clio, or no time tool detected' }
+    ],
+    insight: 'Partners read documents before they take demos. The Realization Rate Audit Framework PDF is a legitimate authority play, not a lead magnet. Cycle: 60-90 days, three documents read before first call. On-prem availability is binary qualifying criterion.'
+  }
+];
+
+const gridBody = document.getElementById('grid-body');
+const detailCard = document.getElementById('detail-card');
+
+function renderGrid() {
+  gridBody.innerHTML = ICPS.map((p, i) => `
+    <tr class="icp-row ${i === 0 ? 'active' : ''}" data-id="${p.id}">
+      <td class="icp-cell">
+        <div class="icp-name">${p.name}</div>
+        <div class="icp-tier ${p.tierClass}">${p.tier}</div>
+      </td>
+      <td>${p.where.map(w => `<span class="where-tag">${w}</span>`).join('')}</td>
+      <td>${p.when}</td>
+      <td>${p.trigger}</td>
+      <td><strong style="color: var(--ink);">${p.carrot}</strong></td>
+      <td><span class="reward-pill">→ ${p.reward}</span></td>
+      <td><span class="row-arrow">▶</span></td>
+    </tr>
+  `).join('');
+
+  document.querySelectorAll('.icp-row').forEach(row => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('.icp-row').forEach(r => r.classList.remove('active'));
+      row.classList.add('active');
+      renderDetail(row.dataset.id);
+      detailCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+function renderDetail(id) {
+  const p = ICPS.find(x => x.id === id);
+  if (!p) return;
+  const tierClass = p.tierClass === 't2' ? 't2' : '';
+  detailCard.style.opacity = '0.6';
+  setTimeout(() => {
+    detailCard.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <span class="detail-tier-tag ${tierClass}">${p.tier}</span>
+          <h2 class="detail-icp-name">${p.name}</h2>
+          <p class="detail-jtbd">${p.jtbd}</p>
+        </div>
+        <div class="detail-meta">
+          <strong>Title set</strong>${p.titleSet}<br/><br/>
+          <strong>Geography</strong>${p.geography}<br/><br/>
+          <strong>Team size</strong>${p.team}<br/><br/>
+          <strong>Stack</strong>${p.stack}
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-block">
+          <h3>Three 11pm fears</h3>
+          <ul class="fears">
+            ${p.fears.map(f => `<li>${f.f}<small>${f.s}</small></li>`).join('')}
+          </ul>
+        </div>
+        <div class="detail-block">
+          <h3>Buying signals (Clay-scored)</h3>
+          <div class="signals-grid">
+            ${p.signals.map(s => `<div class="signal-card"><strong>${s.k}</strong>${s.v}</div>`).join('')}
+          </div>
+          <h3 style="margin-top: 24px;">When pressure peaks</h3>
+          <p>${p.when}</p>
+        </div>
+      </div>
+      <div class="insight-row">
+        <strong>The insight</strong>${p.insight}
+      </div>
+    `;
+    detailCard.style.opacity = '1';
+  }, 120);
+}
+
+renderGrid();
+renderDetail('bpo');
+</script>
+
+</body>
+</html>

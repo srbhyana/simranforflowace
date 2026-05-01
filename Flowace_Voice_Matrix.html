@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Messaging × Voice Matrix · Flowace PMM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF6EE;
+    --bg-2: #F5EDDF;
+    --ink: #1A1A1A;
+    --ink-2: #4A4A4A;
+    --ink-3: #8A8A8A;
+    --orange: #E94E1B;
+    --orange-tint: #FFF1E8;
+    --blue: #2D3F8B;
+    --blue-tint: #E5E9F5;
+    --slate: #6B7280;
+    --slate-tint: #F3F4F6;
+    --line: rgba(26,26,26,0.08);
+    --line-2: rgba(26,26,26,0.16);
+    --shadow: 0 1px 2px rgba(26,26,26,0.04), 0 8px 32px rgba(26,26,26,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+  header { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; color: var(--orange); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 14px; }
+  h1 .accent { color: var(--orange); }
+  .lede { font-size: 17px; color: var(--ink-2); max-width: 820px; margin: 0; }
+
+  /* VOICE LEGEND */
+  .voice-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--line-2); }
+  .voice-key { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-2); }
+  .voice-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .voice-dot.devil { background: var(--blue); }
+  .voice-dot.saint { background: var(--orange); }
+  .voice-dot.neutral { background: var(--slate); }
+  .voice-dot.silent { background: transparent; border: 1px dashed var(--ink-3); }
+
+  /* MATRIX */
+  .matrix-wrap { padding: 36px 0; overflow-x: auto; }
+  table.voice-matrix {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: white; border-radius: 14px;
+    box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden;
+    min-width: 1100px;
+  }
+  .voice-matrix thead th {
+    background: var(--bg-2); padding: 16px 14px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-3); font-weight: 500; text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .voice-matrix thead th:first-child { text-align: left; color: var(--ink); font-size: 12px; font-weight: 600; }
+  .voice-matrix tbody td { padding: 16px 14px; vertical-align: middle; text-align: center; border-bottom: 1px solid var(--line); }
+  .voice-matrix tbody td:first-child {
+    text-align: left; padding-left: 22px;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: var(--ink);
+    background: white;
+  }
+  .voice-matrix tbody td:first-child small {
+    display: block; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 11px; color: var(--ink-3); margin-top: 4px; text-transform: none; letter-spacing: 0;
+  }
+  .voice-matrix tbody tr:last-child td { border-bottom: none; }
+  .voice-cell { cursor: pointer; transition: all 0.12s ease; position: relative; }
+  .voice-cell:hover { background: var(--bg-2) !important; }
+  .voice-cell.active {
+    box-shadow: inset 0 0 0 2px var(--orange);
+  }
+  .voice-tag {
+    display: inline-block; padding: 6px 12px; border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+  }
+  .voice-tag.devil { background: var(--blue-tint); color: var(--blue); }
+  .voice-tag.saint { background: var(--orange-tint); color: var(--orange); }
+  .voice-tag.neutral { background: var(--slate-tint); color: var(--slate); }
+  .voice-tag.silent { color: var(--ink-3); font-weight: 400; opacity: 0.6; }
+
+  /* COPY EXAMPLES */
+  section.copy-examples { padding: 48px 0; border-top: 1px solid var(--line); }
+  .examples-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  h2 { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 30px; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-pill {
+    padding: 7px 14px; border-radius: 999px; background: var(--bg-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-2);
+    cursor: pointer; transition: all 0.12s ease; border: none; font-weight: 500;
+  }
+  .filter-pill.active { background: var(--ink); color: var(--bg); }
+  .copy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .copy-grid { grid-template-columns: 1fr; } }
+  .copy-card {
+    background: white; border-radius: 14px; padding: 24px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    border-left: 4px solid;
+  }
+  .copy-card.devil { border-left-color: var(--blue); }
+  .copy-card.saint { border-left-color: var(--orange); }
+  .copy-card.neutral { border-left-color: var(--slate); }
+  .copy-meta {
+    display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .copy-meta .voice-tag { font-size: 10px; padding: 3px 8px; }
+  .copy-text {
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 500;
+    color: var(--ink); line-height: 1.4; margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+  .copy-rationale {
+    font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 0;
+    padding-top: 12px; border-top: 1px dashed var(--line);
+  }
+  .copy-rationale strong { color: var(--orange); }
+
+  /* PRINCIPLES */
+  section.principles { padding: 48px 0; background: var(--ink); color: var(--bg); }
+  section.principles .eyebrow { color: var(--orange); }
+  section.principles h1 { color: var(--bg); }
+  section.principles h1 .accent { color: var(--orange); }
+  .principles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; }
+  @media (max-width: 800px) { .principles-grid { grid-template-columns: 1fr; } }
+  .principle {
+    background: rgba(255,255,255,0.04); border-radius: 14px; padding: 24px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .principle h3 { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 600; margin: 0 0 10px; color: var(--orange); }
+  .principle p { font-size: 14px; color: rgba(251,246,238,0.85); line-height: 1.55; margin: 0; }
+  .principle p strong { color: var(--bg); }
+
+  /* annotation */
+  .annotation-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: var(--ink); color: var(--bg);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--orange);
+  }
+  .annotation-bar .label { color: var(--orange); font-weight: 600; }
+  .annotation-bar a { color: var(--bg); text-decoration: none; opacity: 0.7; }
+  body { padding-bottom: 44px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">Artifact 5 · Messaging × Voice Matrix</div>
+    <h1>Four pillars. Six surfaces.<br/><span class="accent">Two voices that matter.</span></h1>
+    <p class="lede">Same pillar speaks differently per surface. Saint on LinkedIn. Devil in pitch. Neutral in product. Voice modulation is what makes the dual track operational. Goffman, 1959. Still works.</p>
+    <div class="voice-legend">
+      <span class="voice-key"><span class="voice-dot devil"></span><strong>Devil</strong> · brutal, loss-framed, search + sales surface</span>
+      <span class="voice-key"><span class="voice-dot saint"></span><strong>Saint</strong> · empathic, employee-aware, brand surface</span>
+      <span class="voice-key"><span class="voice-dot neutral"></span><strong>Neutral</strong> · functional, baseline product UI</span>
+      <span class="voice-key"><span class="voice-dot silent"></span><strong>Silent</strong> · we do not speak this pillar on this surface</span>
+    </div>
+  </div>
+</header>
+
+<div class="matrix-wrap">
+  <div class="container">
+    <table class="voice-matrix">
+      <thead>
+        <tr>
+          <th>Pillar</th>
+          <th>Search ad</th>
+          <th>Comparison page</th>
+          <th>Founder LinkedIn</th>
+          <th>Sales call</th>
+          <th>Product UI</th>
+          <th>Reddit · community</th>
+        </tr>
+      </thead>
+      <tbody id="matrix-body">
+        <!-- populated by JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="copy-examples">
+  <div class="container">
+    <div class="examples-header">
+      <div>
+        <div class="eyebrow" style="color: var(--orange);">Example copy · per voice + surface</div>
+        <h2>The same pillar. Three voices.</h2>
+      </div>
+      <div class="filter-pills">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="devil">Devil only</button>
+        <button class="filter-pill" data-filter="saint">Saint only</button>
+        <button class="filter-pill" data-filter="neutral">Neutral only</button>
+      </div>
+    </div>
+    <div class="copy-grid" id="copy-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</section>
+
+<section class="principles">
+  <div class="container">
+    <div class="eyebrow">Three voice principles</div>
+    <h1 style="font-size: 32px; line-height: 1.1;">Why voice modulation is <span class="accent">structural,</span> not stylistic.</h1>
+
+    <div class="principles-grid">
+      <div class="principle">
+        <h3>Same truth, three registers.</h3>
+        <p>The product is the same. The fact that BPOs leak 20-30% of payroll to invisible work is the same. <strong>The register changes by where the buyer reads it.</strong> Search ad gets Devil. Founder LinkedIn gets Saint. Product gets Neutral. The buyer who sees all three should not feel contradiction.</p>
+      </div>
+      <div class="principle">
+        <h3>One pillar can be silent.</h3>
+        <p>Employee Dignity is silent on search ads. <strong>The buyer searching for "monitor remote employees" does not want to read about employee dignity.</strong> They want to know we work. Saying nothing is a voice. Forcing every pillar onto every surface is what makes B2B copy feel hollow.</p>
+      </div>
+      <div class="principle">
+        <h3>Reddit is a Saint surface.</h3>
+        <p>Where r/overemployed lives, no Devil voice survives. <strong>The Saint surface is where Anti-Buyer Activation happens.</strong> Employees who recommend Flowace because of fairness features are the moat. We earn that by speaking only one voice on that surface.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="annotation-bar">
+  <div><span class="label">ARTIFACT 5 · MESSAGING × VOICE MATRIX</span> · Flowace PMM Assignment</div>
+  <div><a href="#" onclick="document.querySelector('.annotation-bar').style.display='none'; document.body.style.paddingBottom='0'; return false;">hide ↗</a></div>
+</div>
+
+<script>
+const PILLARS = [
+  { name: 'Margin protection', sub: '"You are leaking money. We surface it."' },
+  { name: 'Time-to-truth', sub: '"Days, not weeks, to your first defensible insight."' },
+  { name: 'Employee dignity', sub: '"Employees see their own data. Privacy Mode is theirs."' },
+  { name: 'Operational defensibility', sub: '"Promotions, exits, billing, all defensible against audit."' }
+];
+const SURFACES = ['search', 'comparison', 'founderLI', 'salescall', 'productUI', 'reddit'];
+
+const MATRIX = {
+  margin:        ['devil', 'devil', 'saint', 'devil', 'neutral', 'saint'],
+  time:          ['devil', 'neutral', 'saint', 'devil', 'neutral', 'saint'],
+  dignity:       ['silent', 'neutral', 'saint', 'saint', 'saint', 'saint'],
+  defensibility: ['devil', 'neutral', 'saint', 'devil', 'neutral', 'saint']
+};
+const PILLAR_KEYS = ['margin', 'time', 'dignity', 'defensibility'];
+
+const COPY_LIBRARY = [
+  // MARGIN PROTECTION
+  { pillar: 'Margin protection', surface: 'Search ad', voice: 'devil',
+    copy: '"Your BPO is leaking 20-30% of payroll to invisible work."',
+    rationale: 'Loss-framed. Specific number. Names the wound. <strong>Search ad has 5 seconds. Devil voice converts.</strong>' },
+  { pillar: 'Margin protection', surface: 'Founder LinkedIn', voice: 'saint',
+    copy: '"The honest math on offshore margin: it is not the team. It is the data they do not have."',
+    rationale: 'Reframes the cause. Empathic. Founder voice. <strong>Saint surface protects the team, not the buyer\'s ego.</strong>' },
+  { pillar: 'Margin protection', surface: 'Product UI', voice: 'neutral',
+    copy: '"$12,400 in non-billable time this week. Open the report →"',
+    rationale: 'Specific. Functional. No emotion. <strong>The product UI is where the buyer is already in. Selling here breaks the trust.</strong>' },
+
+  // TIME-TO-TRUTH
+  { pillar: 'Time-to-truth', surface: 'Comparison page', voice: 'neutral',
+    copy: '"Time to first insight: Flowace 3 days. Time Doctor: days to weeks."',
+    rationale: 'Stated as fact. Comparison page surface = neutral by default. <strong>Buyer is already comparing. Just give them the spec.</strong>' },
+  { pillar: 'Time-to-truth', surface: 'Sales call', voice: 'devil',
+    copy: '"You will see your first margin gap in 72 hours. Anyone telling you weeks is selling you the dashboard, not the answer."',
+    rationale: 'Direct competitive frame. Pitch room is Devil territory. <strong>Confidence calibrated to the buyer\'s urgency.</strong>' },
+  { pillar: 'Time-to-truth', surface: 'Reddit', voice: 'saint',
+    copy: '"We deployed Flowace at our BPO. Fastest setup we have done. Took 2 days. Hubstaff took us 3 weeks last year."',
+    rationale: 'Peer voice. Anonymous BPO Ops Head. <strong>Reddit reads through marketing. Saint voice means peer voice, not brand voice.</strong>' },
+
+  // EMPLOYEE DIGNITY
+  { pillar: 'Employee dignity', surface: 'Founder LinkedIn', voice: 'saint',
+    copy: '"When employees know they are tracked, they work better and feel better. The data agrees."',
+    rationale: 'Counter-intuitive. Reframes the surveillance debate. <strong>This is the Transparency Premium thesis in one line.</strong>' },
+  { pillar: 'Employee dignity', surface: 'Sales call', voice: 'saint',
+    copy: '"Privacy Mode is built for the employee. They control it. We give them their own data view because the product is honest about who is watching whom."',
+    rationale: 'Spoken to the HR partner in the room, not the Ops Head. <strong>Even in pitch, dignity is Saint. Always.</strong>' },
+  { pillar: 'Employee dignity', surface: 'Product UI', voice: 'saint',
+    copy: '"Privacy Mode is on. Tracking is paused for personal time. You decide when it resumes."',
+    rationale: 'Employee-facing UI. Speaks to dignity directly. <strong>The product is where Saint voice earns its claim.</strong>' },
+  { pillar: 'Employee dignity', surface: 'Search ad', voice: 'silent',
+    copy: '— silent —',
+    rationale: 'The buyer searching "monitor remote employees" is not asking about dignity. <strong>Forcing this pillar onto search dilutes both voices.</strong>' },
+
+  // OPERATIONAL DEFENSIBILITY
+  { pillar: 'Operational defensibility', surface: 'Search ad', voice: 'devil',
+    copy: '"Defend every promotion, every exit, every client invoice. With data the founder cannot argue with."',
+    rationale: 'Names the audience: Ops Head talking to founder. <strong>Devil = power language for the buyer\'s real fight.</strong>' },
+  { pillar: 'Operational defensibility', surface: 'Founder LinkedIn', voice: 'saint',
+    copy: '"Defensibility is not surveillance. It is shared evidence. Both sides see what is true."',
+    rationale: 'Reframes defensibility as fairness, not control. <strong>Saint surface absorbs the surveillance critique by name.</strong>' },
+  { pillar: 'Operational defensibility', surface: 'Sales call', voice: 'devil',
+    copy: '"Your last performance review was a fight. With Flowace, the conversation is data, not opinions."',
+    rationale: 'Triggers the lived experience. <strong>Devil specificity = a real moment the Ops Head has lived through this quarter.</strong>' }
+];
+
+// Render matrix
+const matrixBody = document.getElementById('matrix-body');
+matrixBody.innerHTML = PILLARS.map((p, i) => {
+  const key = PILLAR_KEYS[i];
+  const row = MATRIX[key];
+  return `
+    <tr>
+      <td>${p.name}<small>${p.sub}</small></td>
+      ${row.map((v, j) => `<td class="voice-cell" data-voice="${v}" data-surface="${SURFACES[j]}" data-pillar="${key}">
+        <span class="voice-tag ${v}">${v === 'silent' ? '— silent —' : v.charAt(0).toUpperCase() + v.slice(1)}</span>
+      </td>`).join('')}
+    </tr>
+  `;
+}).join('');
+
+// Render copy library
+const copyGrid = document.getElementById('copy-grid');
+function renderCopy(filter) {
+  const items = filter === 'all' ? COPY_LIBRARY : COPY_LIBRARY.filter(c => c.voice === filter);
+  copyGrid.innerHTML = items.map(c => `
+    <div class="copy-card ${c.voice}">
+      <div class="copy-meta">
+        <span class="voice-tag ${c.voice}">${c.voice === 'silent' ? 'silent' : c.voice}</span>
+        <span>${c.pillar} · ${c.surface}</span>
+      </div>
+      <p class="copy-text">${c.copy}</p>
+      <p class="copy-rationale">${c.rationale}</p>
+    </div>
+  `).join('');
+}
+renderCopy('all');
+document.querySelectorAll('.filter-pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.filter-pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    renderCopy(p.dataset.filter);
+  });
+});
+</script>
+
+</body>
+</html>

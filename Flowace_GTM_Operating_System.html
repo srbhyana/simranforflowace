@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GTM Operating System · Flowace PMM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF6EE;
+    --bg-2: #F5EDDF;
+    --ink: #1A1A1A;
+    --ink-2: #4A4A4A;
+    --ink-3: #8A8A8A;
+    --orange: #E94E1B;
+    --orange-tint: #FFF1E8;
+    --orange-soft: #FCE4D6;
+    --blue: #2D3F8B;
+    --blue-tint: #E5E9F5;
+    --green: #2E7D5B;
+    --green-tint: #E0EFE7;
+    --slate: #6B7280;
+    --slate-tint: #F3F4F6;
+    --line: rgba(26,26,26,0.08);
+    --line-2: rgba(26,26,26,0.16);
+    --shadow: 0 1px 2px rgba(26,26,26,0.04), 0 8px 32px rgba(26,26,26,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+
+  /* STICKY NAV */
+  nav.toc {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(251,246,238,0.92);
+    border-bottom: 1px solid var(--line);
+  }
+  .toc-inner {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 28px; max-width: 1280px; margin: 0 auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .toc-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--orange); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+  .toc-link {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--ink-2); text-decoration: none;
+    padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+    transition: all 0.12s ease;
+  }
+  .toc-link:hover { background: var(--bg-2); color: var(--ink); }
+  .toc-link.active { background: var(--ink); color: var(--bg); }
+
+  header { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; color: var(--orange); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 14px; }
+  h1 .accent { color: var(--orange); }
+  .lede { font-size: 17px; color: var(--ink-2); max-width: 820px; margin: 0; }
+
+  section.tab-section {
+    padding: 56px 0; border-bottom: 1px solid var(--line);
+    scroll-margin-top: 60px;
+  }
+  .section-tag {
+    display: inline-block; padding: 4px 10px;
+    background: var(--orange-tint); color: var(--orange);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600;
+    border-radius: 999px; margin-bottom: 14px;
+  }
+  h2 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 36px; margin: 0 0 8px; letter-spacing: -0.025em; }
+  h2 .accent { color: var(--orange); }
+  h3 { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 21px; margin: 32px 0 12px; letter-spacing: -0.015em; }
+  .section-sub { font-size: 16px; color: var(--ink-2); margin: 0 0 32px; max-width: 760px; line-height: 1.55; }
+
+  /* RAILS */
+  .rails-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .rails-grid { grid-template-columns: 1fr; } }
+  .rail {
+    background: white; border-radius: 16px; padding: 26px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    position: relative;
+  }
+  .rail.a { background: linear-gradient(135deg, var(--orange-tint) 0%, white 70%); }
+  .rail.b { background: linear-gradient(135deg, var(--blue-tint) 0%, white 70%); }
+  .rail.c { background: linear-gradient(135deg, var(--green-tint) 0%, white 70%); }
+  .rail-pct { font-family: 'Syne', sans-serif; font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; margin-bottom: 4px; }
+  .rail.a .rail-pct { color: var(--orange); }
+  .rail.b .rail-pct { color: var(--blue); }
+  .rail.c .rail-pct { color: var(--green); }
+  .rail-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); margin-bottom: 16px; }
+  .rail-name { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--ink); margin: 0 0 14px; }
+  .rail-block { padding: 10px 0; border-top: 1px dashed var(--line-2); }
+  .rail-block:first-of-type { border-top: 1px solid var(--line-2); }
+  .rail-block strong {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); display: block; margin-bottom: 5px;
+  }
+  .rail.a .rail-block strong { color: var(--orange); }
+  .rail.b .rail-block strong { color: var(--blue); }
+  .rail.c .rail-block strong { color: var(--green); }
+  .rail-block p, .rail-block ul { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .rail-block ul { list-style: none; padding: 0; }
+  .rail-block ul li { padding: 4px 0; padding-left: 14px; position: relative; }
+  .rail-block ul li::before { content: "·"; position: absolute; left: 4px; color: var(--orange); font-weight: 700; }
+  .rail-foot {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .rail-foot strong { color: var(--ink); }
+
+  /* CHANNEL × FUNNEL MATRIX */
+  table.matrix {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: white; border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .matrix thead th {
+    background: var(--bg-2); padding: 14px 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-3); font-weight: 500; text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .matrix thead th:first-child { text-align: left; color: var(--ink); font-weight: 600; }
+  .matrix tbody td { padding: 12px 12px; vertical-align: middle; text-align: center; border-bottom: 1px solid var(--line); }
+  .matrix tbody td:first-child { text-align: left; padding-left: 18px; font-weight: 500; color: var(--ink); }
+  .matrix tbody tr:last-child td { border-bottom: none; }
+  .matrix tbody tr:hover { background: var(--bg-2); }
+  .stage-cell { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .stage-cell.high { color: var(--orange); font-weight: 700; }
+  .stage-cell.med { color: var(--ink); font-weight: 500; }
+  .stage-cell.low { color: var(--ink-3); }
+  .stage-cell.none { color: transparent; }
+  .stage-cell.high::before { content: "●"; }
+  .stage-cell.med::before { content: "◐"; }
+  .stage-cell.low::before { content: "○"; }
+
+  /* AI OPERATING MODEL */
+  .ai-loop {
+    background: var(--ink); color: var(--bg); border-radius: 18px; padding: 36px;
+    margin-top: 16px;
+  }
+  .ai-loop h3 { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin: 0 0 18px; }
+  .ai-stack {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px;
+  }
+  @media (max-width: 900px) { .ai-stack { grid-template-columns: repeat(2, 1fr); } }
+  .ai-step {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 16px;
+    transition: all 0.15s ease;
+  }
+  .ai-step strong {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange);
+    display: block; margin-bottom: 6px;
+  }
+  .ai-step h4 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; color: var(--bg); margin: 0 0 6px; }
+  .ai-step p { font-size: 12px; color: rgba(251,246,238,0.7); margin: 0; line-height: 1.5; }
+  .ai-loop-arrow { text-align: center; color: var(--orange); font-family: 'JetBrains Mono', monospace; font-size: 14px; margin: 8px 0; }
+
+  /* PLAYS */
+  .plays-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .plays-grid { grid-template-columns: 1fr; } }
+  .play-card {
+    background: white; border-radius: 14px; padding: 24px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    border-top: 4px solid var(--orange);
+  }
+  .play-card.b { border-top-color: var(--blue); }
+  .play-card.c { border-top-color: var(--green); }
+  .play-meta {
+    display: flex; gap: 8px; align-items: center; margin-bottom: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3);
+  }
+  .play-meta .ws-tag { color: var(--orange); font-weight: 600; }
+  .play-card.b .play-meta .ws-tag { color: var(--blue); }
+  .play-card.c .play-meta .ws-tag { color: var(--green); }
+  .play-name { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 700; color: var(--ink); margin: 0 0 12px; line-height: 1.25; }
+  .play-line {
+    padding: 8px 0; font-size: 13px; line-height: 1.5;
+    color: var(--ink-2); border-top: 1px dashed var(--line);
+  }
+  .play-line:first-of-type { border-top: 1px solid var(--line); }
+  .play-line strong {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); display: inline-block; min-width: 78px; vertical-align: top;
+  }
+
+  /* SEQUENCES */
+  .seq-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .seq-tab {
+    padding: 7px 14px; border-radius: 999px; background: var(--bg-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-2);
+    cursor: pointer; transition: all 0.12s ease; border: none; font-weight: 500;
+  }
+  .seq-tab.active { background: var(--ink); color: var(--bg); }
+  .seq-tab:hover:not(.active) { background: var(--line-2); }
+  .seq-card {
+    background: white; border-radius: 14px; padding: 28px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .seq-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-3); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .seq-meta strong { color: var(--orange); }
+  .seq-row {
+    display: grid; grid-template-columns: 70px 110px 1fr; gap: 16px;
+    padding: 10px 0; border-bottom: 1px dashed var(--line);
+    font-size: 13px;
+  }
+  .seq-row:last-child { border-bottom: none; }
+  .seq-day { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--orange); font-weight: 700; }
+  .seq-channel { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .seq-text { color: var(--ink-2); line-height: 1.5; }
+  .seq-text em { font-style: italic; color: var(--ink); }
+
+  /* WEEK-BY-WEEK ROADMAP */
+  .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 800px) { .roadmap { grid-template-columns: 1fr; } }
+  .roadmap-month {
+    background: white; border-radius: 14px; padding: 22px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .roadmap-month-head {
+    font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700;
+    margin: 0 0 6px; color: var(--ink);
+  }
+  .roadmap-month-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--orange);
+    margin-bottom: 16px;
+  }
+  .roadmap-week { padding: 10px 0; border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  .roadmap-week:first-of-type { border-top: 1px solid var(--line); }
+  .roadmap-week strong {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink); display: block; margin-bottom: 4px;
+  }
+
+  /* KPIs */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 800px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: white; border-radius: 14px; padding: 22px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    border-left: 4px solid var(--orange);
+  }
+  .kpi-card.b { border-left-color: var(--blue); }
+  .kpi-card.c { border-left-color: var(--green); }
+  .kpi-head { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 14px; }
+  .kpi-card.b .kpi-head { color: var(--blue); }
+  .kpi-card.c .kpi-head { color: var(--green); }
+  .kpi-row {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 8px;
+    padding: 8px 0; border-top: 1px dashed var(--line); font-size: 13px;
+    align-items: baseline;
+  }
+  .kpi-row:first-of-type { border-top: 1px solid var(--line); }
+  .kpi-name { color: var(--ink); }
+  .kpi-target { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--orange); font-weight: 600; }
+  .kpi-card.b .kpi-target { color: var(--blue); }
+  .kpi-card.c .kpi-target { color: var(--green); }
+  .kpi-period { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ASSET MATRIX */
+  table.assets {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: white; border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .assets thead th {
+    background: var(--bg-2); padding: 12px; text-align: left;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-3); font-weight: 500;
+    border-bottom: 1px solid var(--line);
+  }
+  .assets tbody td { padding: 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .assets tbody tr:last-child td { border-bottom: none; }
+  .assets tbody tr:hover { background: var(--bg-2); }
+  .ws-pill {
+    display: inline-block; padding: 3px 8px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    background: var(--orange-tint); color: var(--orange); font-weight: 600;
+  }
+  .ws-pill.b { background: var(--blue-tint); color: var(--blue); }
+  .ws-pill.c { background: var(--green-tint); color: var(--green); }
+  .qtr-pill { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-3); }
+
+  /* RACI */
+  table.raci {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: white; border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .raci thead th {
+    background: var(--bg-2); padding: 12px; text-align: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-3); font-weight: 500;
+    border-bottom: 1px solid var(--line);
+  }
+  .raci thead th:first-child { text-align: left; }
+  .raci tbody td { padding: 12px; text-align: center; border-bottom: 1px solid var(--line); }
+  .raci tbody td:first-child { text-align: left; font-weight: 500; color: var(--ink); }
+  .raci tbody tr:last-child td { border-bottom: none; }
+  .raci-mark {
+    display: inline-block; width: 24px; height: 24px; border-radius: 50%;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    line-height: 24px;
+  }
+  .raci-mark.r { background: var(--orange-tint); color: var(--orange); }
+  .raci-mark.a { background: var(--ink); color: var(--bg); }
+  .raci-mark.c { background: var(--blue-tint); color: var(--blue); }
+  .raci-mark.i { background: var(--slate-tint); color: var(--slate); }
+
+  /* BUDGET */
+  .budget-detail {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px;
+    background: var(--bg-2); border-radius: 14px; padding: 14px;
+  }
+  @media (max-width: 800px) { .budget-detail { grid-template-columns: 1fr; } }
+  .budget-detail-head {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3);
+    padding: 8px 12px; font-weight: 500;
+  }
+  .budget-row {
+    background: white; padding: 14px 16px; border-radius: 8px;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px;
+    align-items: center; font-size: 13px;
+  }
+  @media (max-width: 800px) { .budget-row { grid-template-columns: 1fr 1fr; } }
+  .budget-row .item { color: var(--ink); font-weight: 500; }
+  .budget-row .ws { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--orange); font-weight: 600; }
+  .budget-row .qtr { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-3); }
+  .budget-row .amt { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink); font-weight: 700; text-align: right; }
+
+  /* RULES */
+  .rules-list { list-style: none; padding: 0; margin: 0; }
+  .rules-list li {
+    background: white; border-radius: 12px; padding: 18px 22px;
+    border: 1px solid var(--line); margin-bottom: 12px;
+    font-size: 14px; color: var(--ink-2); line-height: 1.55;
+    border-left: 3px solid var(--orange);
+  }
+  .rules-list li strong { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); display: block; margin-bottom: 6px; }
+  .rules-list li code {
+    font-family: 'JetBrains Mono', monospace; background: var(--bg-2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--ink);
+  }
+
+  /* LOOPS */
+  .loops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .loops-grid { grid-template-columns: 1fr; } }
+  .loop-card-2 {
+    background: white; border-radius: 14px; padding: 24px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    border-top: 4px solid var(--orange);
+  }
+  .loop-card-2.b { border-top-color: var(--blue); }
+  .loop-card-2.c { border-top-color: var(--green); }
+  .loop-card-2 h4 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 600; margin: 0 0 10px; color: var(--ink); }
+  .loop-flow-mini {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-2);
+    line-height: 1.7; margin-bottom: 14px;
+  }
+  .loop-flow-mini .step {
+    background: var(--bg-2); padding: 3px 7px; border-radius: 4px;
+    margin: 0 2px; display: inline-block;
+  }
+  .loop-flow-mini .arrow { color: var(--orange); margin: 0 2px; font-weight: 600; }
+  .loop-card-2 p { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.55; }
+
+  /* annotation */
+  .annotation-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: var(--ink); color: var(--bg);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--orange);
+  }
+  .annotation-bar .label { color: var(--orange); font-weight: 600; }
+  .annotation-bar a { color: var(--bg); text-decoration: none; opacity: 0.7; }
+  body { padding-bottom: 44px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">Artifact 3 · GTM Operating System · Full detail</div>
+    <h1>Three workstreams. <span class="accent">Twelve sections.</span><br/>One operating system.</h1>
+    <p class="lede">A funds B and C. B builds the brand surface A cannot earn alone. C carves the defensible vertical wedge. Channels mapped to funnel stages, AI workflows wired into the operating model, plays orchestrated end to end, sequences calibrated per ICP, week-by-week roadmap, KPIs with targets, asset matrix, RACI, budget, rebalancing rules, feedback loops. Operational, not theoretical.</p>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-inner">
+    <span class="toc-label">Sections</span>
+    <a class="toc-link" href="#workstreams">01 · Workstreams</a>
+    <a class="toc-link" href="#channels">02 · Channels × Funnel</a>
+    <a class="toc-link" href="#ai">03 · AI Operating Model</a>
+    <a class="toc-link" href="#plays">04 · Multi-Channel Plays</a>
+    <a class="toc-link" href="#sequences">05 · Outreach Sequences</a>
+    <a class="toc-link" href="#roadmap">06 · 90-Day Roadmap</a>
+    <a class="toc-link" href="#kpis">07 · KPI Hierarchy</a>
+    <a class="toc-link" href="#assets">08 · Asset Matrix</a>
+    <a class="toc-link" href="#raci">09 · RACI</a>
+    <a class="toc-link" href="#budget">10 · Budget Detail</a>
+    <a class="toc-link" href="#rules">11 · Rebalancing Rules</a>
+    <a class="toc-link" href="#loops">12 · Feedback Loops</a>
+  </div>
+</nav>
+
+<!-- 01 — WORKSTREAMS -->
+<section class="tab-section" id="workstreams">
+  <div class="container">
+    <span class="section-tag">01 · Workstreams</span>
+    <h2>Three rails. <span class="accent">A funds B and C.</span></h2>
+    <p class="section-sub">Each rail is a closed loop with its own SLA. Together they form the engine. Every channel, trigger, offer, and KPI rolls up to one of these three rails.</p>
+
+    <div class="rails-grid">
+      <div class="rail a">
+        <div class="rail-label">Workstream A · Defend BPO</div>
+        <div class="rail-pct">60%</div>
+        <h3 class="rail-name" style="margin: 0 0 14px;">Cash flow.<br/>Close in 30-60 days.</h3>
+        <div class="rail-block">
+          <strong>Primary ICPs</strong>
+          <ul>
+            <li>BPO/KPO Ops Head · 100-500 seats · India + PH</li>
+            <li>IT Services Delivery Head · 50-300 engineers</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Channels</strong>
+          <ul>
+            <li>Search ads (intent capture)</li>
+            <li>Comparison page domination</li>
+            <li>Smartlead outbound (Clay-scored)</li>
+            <li>Founder-led demos</li>
+            <li>Margin Diagnostic wedge offer</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Triggers (Clay)</strong>
+          <ul>
+            <li>Hiring 50+ agents in 60 days</li>
+            <li>US client mentioned in JD</li>
+            <li>BuiltWith detects competitor stack</li>
+            <li>Indian HRIS in stack</li>
+            <li>Recent funding</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Voice</strong>
+          <p>Devil-dominant. Loss-framed. Specific numbers. Direct competitive frame in pitch.</p>
+        </div>
+        <div class="rail-foot">
+          <strong>Goal:</strong> Tier 1 BPO closes in 30-60 days. Funds B and C.<br/>
+          <strong>KPI:</strong> 50 Margin Diagnostics / quarter · cycle <45 days · BPO close rate >35%
+        </div>
+      </div>
+
+      <div class="rail b">
+        <div class="rail-label">Workstream B · ABM Brand</div>
+        <div class="rail-pct">25%</div>
+        <h3 class="rail-name" style="margin: 0 0 14px;">Brand compounds.<br/>Cycle 6-9 months.</h3>
+        <div class="rail-block">
+          <strong>Primary ICPs</strong>
+          <ul>
+            <li>Modern Services COO · US/UK/EU mid-market</li>
+            <li>Tier 1 cross-pollination</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Channels</strong>
+          <ul>
+            <li>Founder mentor circles (BPO + AI advisory)</li>
+            <li>Reframe-and-publish (3 theses)</li>
+            <li>LinkedIn ads (retargeting only)</li>
+            <li>Conference + advisor influence</li>
+            <li>Peer COO references</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Triggers (Clay)</strong>
+          <ul>
+            <li>Board pressure on workforce ROI</li>
+            <li>Hybrid policy announcements</li>
+            <li>ActivTrak vendor evaluation</li>
+            <li>Post-Series B headcount review</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Theses</strong>
+          <ul>
+            <li>Transparency Premium</li>
+            <li>GCC + AI Economy</li>
+            <li>State of RCM Productivity 2026</li>
+          </ul>
+        </div>
+        <div class="rail-foot">
+          <strong>Goal:</strong> Tier 2 brand-side compounding. Defensibility over 24 months.<br/>
+          <strong>KPI:</strong> Share of Model 6x by month 12 · 25 ABM accounts touched / qtr · 3 advisor introductions / month
+        </div>
+      </div>
+
+      <div class="rail c">
+        <div class="rail-label">Workstream C · RCM Wedge</div>
+        <div class="rail-pct">15%</div>
+        <h3 class="rail-name" style="margin: 0 0 14px;">Defensible vertical.<br/>Owns a category.</h3>
+        <div class="rail-block">
+          <strong>Primary ICP</strong>
+          <ul>
+            <li>Healthcare RCM Operations · India serving US</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Channels</strong>
+          <ul>
+            <li>State of RCM Productivity 2026 (ungated PDF)</li>
+            <li>HFMA + RAC Monitor distribution</li>
+            <li>Role-based productivity LP</li>
+            <li>Healthcare BPO publications</li>
+            <li>AAPC + AHIMA networks</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Triggers (Clay)</strong>
+          <ul>
+            <li>HIPAA mentions in JD</li>
+            <li>US healthcare client mention</li>
+            <li>Denial-resolution role hires</li>
+            <li>Audit prep posts</li>
+          </ul>
+        </div>
+        <div class="rail-block">
+          <strong>Voice</strong>
+          <p>Authority + Saint-dominant. Definitional language. Industry-first benchmarks.</p>
+        </div>
+        <div class="rail-foot">
+          <strong>Goal:</strong> Own a defensible vertical wedge. Compounds 12+ months.<br/>
+          <strong>KPI:</strong> 500 RCM report downloads / qtr · 15 RCM-tagged SQLs / qtr · 2 HFMA engagements / qtr
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 — CHANNEL × FUNNEL MATRIX -->
+<section class="tab-section" id="channels">
+  <div class="container">
+    <span class="section-tag">02 · Channels × Funnel</span>
+    <h2>Seventeen channels. <span class="accent">Mapped to funnel stage.</span></h2>
+    <p class="section-sub">Every channel earns a place by funnel stage. Awareness builds the brand surface. Consideration captures intent. Decision converts. Activation retains. Solid dot = high investment. Half dot = supporting role. Open dot = light touch.</p>
+
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>Awareness</th>
+          <th>Consideration</th>
+          <th>Decision</th>
+          <th>Activation</th>
+          <th>Workstream</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Google Search Ads</td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill">A</span></td></tr>
+        <tr><td>Comparison Pages (Flowace vs Time Doctor, Hubstaff, ActivTrak, Insightful)</td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill">A</span></td></tr>
+        <tr><td>Smartlead Cold Outbound</td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill">A</span></td></tr>
+        <tr><td>LinkedIn Outbound (manual + Clay-driven)</td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill">A</span></td></tr>
+        <tr><td>Founder-led Demos (Kodnani brothers)</td><td><span class="stage-cell none">·</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell low">○</span></td><td><span class="ws-pill">A</span></td></tr>
+        <tr><td>Margin Diagnostic Wedge Offer</td><td><span class="stage-cell none">·</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill">A</span></td></tr>
+        <tr><td>Founder LinkedIn Content (Varun + Tarun)</td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill b">B</span></td></tr>
+        <tr><td>Reframe Theses (Transparency Premium, GCC+AI, RCM Index)</td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill b">B</span></td></tr>
+        <tr><td>Mentor Circles · BPO + AI Advisory (Trojan Horse)</td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill b">B</span></td></tr>
+        <tr><td>LinkedIn Ads · Retargeting + ICP Strike</td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill b">B</span></td></tr>
+        <tr><td>Display Retargeting</td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill b">B</span></td></tr>
+        <tr><td>Reddit Saint Surface (r/overemployed organic)</td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill none">·</span></td><td><span class="ws-pill b">B</span></td></tr>
+        <tr><td>State of RCM Productivity 2026 Report</td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill c">C</span></td></tr>
+        <tr><td>HFMA + RAC Monitor Advisory Distribution</td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill c">C</span></td></tr>
+        <tr><td>AEO · Structured Pricing JSON, FAQ Schema, Deep Docs</td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell none">·</span></td><td><span class="ws-pill b">B</span></td></tr>
+        <tr><td>Product Onboarding · Trial Activation Flow</td><td><span class="stage-cell none">·</span></td><td><span class="stage-cell none">·</span></td><td><span class="stage-cell low">○</span></td><td><span class="stage-cell high">●</span></td><td><span class="ws-pill">A</span></td></tr>
+        <tr><td>HRIS Partner Marketplaces (Keka, Darwinbox, GreytHR)</td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell high">●</span></td><td><span class="stage-cell med">◐</span></td><td><span class="stage-cell low">○</span></td><td><span class="ws-pill b">B</span></td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top: 24px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-3); line-height: 1.6;">
+      <strong style="color: var(--ink);">Reading the matrix:</strong> Awareness is brand-track territory. Consideration is where MLG and outbound converge. Decision is the founder demo and Margin Diagnostic. Activation belongs to the product, not marketing. The matrix is rebalanced quarterly based on Share of Model and pipeline contribution.
+    </p>
+  </div>
+</section>
+
+<!-- 03 — AI OPERATING MODEL -->
+<section class="tab-section" id="ai">
+  <div class="container">
+    <span class="section-tag">03 · AI Operating Model</span>
+    <h2>Five tools. <span class="accent">One loop.</span></h2>
+    <p class="section-sub">Clay scores leads. Smartlead executes. SOAP captures call output. GTM Repository updates positioning + battlecards + signals. AEO investment compounds the brand surface. Each step writes back to the next.</p>
+
+    <div class="ai-loop">
+      <h3>The five-step loop</h3>
+      <div class="ai-stack">
+        <div class="ai-step">
+          <strong>01 · Inbound</strong>
+          <h4>Clay</h4>
+          <p>Daily ingest from Apollo + LinkedIn Sales Nav. Enriches with hiring velocity, growth signals, competitor stack, US client mentions. Scores 0-13. Anyone 8+ flows to outbound.</p>
+        </div>
+        <div class="ai-step">
+          <strong>02 · Outbound</strong>
+          <h4>Smartlead</h4>
+          <p>Clay-generated first lines, pain hypothesis, full email drafts pushed in. Multi-touch sequence per ICP (12-day BPO, 14-day RCM, 30-day Modern COO ABM). Tracks opens, clicks, replies.</p>
+        </div>
+        <div class="ai-step">
+          <strong>03 · Conversation</strong>
+          <h4>SOAP capture</h4>
+          <p>Every sales call gets a SOAP record (Subjective / Objective / Assessment / Plan). Built in Notion + Claude Code. Auto-routes to four files in the repo. Compounds quarterly.</p>
+        </div>
+        <div class="ai-step">
+          <strong>04 · Memory</strong>
+          <h4>GTM Repository</h4>
+          <p>Markdown in git. 12 files. Claude reads on every session. SOAP records flow in. Win-loss flows in. Comp scrapes flow in. Marketing, sales, product run from one context.</p>
+        </div>
+        <div class="ai-step">
+          <strong>05 · Brand</strong>
+          <h4>AEO + SoM</h4>
+          <p>Repository pricing.md becomes machine-readable JSON. Comparison pages refreshed for AI interpretability. Share of Model tracked monthly across ChatGPT, Perplexity, Gemini, Claude.</p>
+        </div>
+      </div>
+      <div class="ai-loop-arrow">↻ Loop runs monthly. Compounds quarterly.</div>
+      <p style="font-size: 14px; color: rgba(251,246,238,0.85); margin: 0; line-height: 1.6;">
+        Closed-won and closed-lost data feed back to Clay scoring weights. Repository updates trigger LP copy refresh, AEO content priorities, and battlecard revisions. After 12 months, the loop plus the repository is the moat. Replacing the team does not break the system.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 — MULTI-CHANNEL PLAYS -->
+<section class="tab-section" id="plays">
+  <div class="container">
+    <span class="section-tag">04 · Multi-Channel Plays</span>
+    <h2>Seven orchestrated plays. <span class="accent">Each end-to-end.</span></h2>
+    <p class="section-sub">Each play sequences multiple channels around a single buyer trigger. Plays have a start, a duration, and a primary KPI. Workstream owns the play. Marketing executes. Sales closes.</p>
+
+    <div class="plays-grid">
+      <div class="play-card">
+        <div class="play-meta"><span class="ws-tag">WS A</span> · 21 days · Pipeline play</div>
+        <h3 class="play-name">BPO Margin Diagnostic Sprint</h3>
+        <div class="play-line"><strong>Trigger:</strong> Clay flags 50+ India BPOs with hiring spike + US client mention in last 30 days.</div>
+        <div class="play-line"><strong>Channels:</strong> Smartlead outbound (D1) → LinkedIn touch (D3) → comparison page retarget (D5) → founder DM (D7) → Margin Diagnostic booking (D14).</div>
+        <div class="play-line"><strong>Assets:</strong> 3 email templates, 1 LinkedIn opener, 3 retarget creatives, 1 Diagnostic landing page, 1 calendar booking flow.</div>
+        <div class="play-line"><strong>Owner:</strong> SDR (sequence) + Founder (Diagnostic) + Marketing (assets).</div>
+        <div class="play-line"><strong>KPI:</strong> 25% Diagnostic booking rate from positive replies. Cycle <45 days.</div>
+      </div>
+
+      <div class="play-card b">
+        <div class="play-meta"><span class="ws-tag">WS B</span> · 4 weeks · Brand play</div>
+        <h3 class="play-name">Reframe Thesis 1 · Transparency Premium</h3>
+        <div class="play-line"><strong>Trigger:</strong> Tier 2 ABM list refreshed. Modern Services COO board cycle.</div>
+        <div class="play-line"><strong>Channels:</strong> Founder LinkedIn launch (W1) → 12-page report ungated (W1) → Substack serialization (W2-3) → BPO/AI publication PR (W2) → Reddit AMA (W3) → conference pitch (W4).</div>
+        <div class="play-line"><strong>Assets:</strong> 12-page PDF, 4 LinkedIn carousels, 1 Substack series (4 posts), 1 PR pitch, 1 AMA prep doc.</div>
+        <div class="play-line"><strong>Owner:</strong> Founder (byline) + Content (production) + Marketing (distribution).</div>
+        <div class="play-line"><strong>KPI:</strong> 50K thesis impressions · 3 advisor introductions · 25 ABM accounts touched.</div>
+      </div>
+
+      <div class="play-card c">
+        <div class="play-meta"><span class="ws-tag">WS C</span> · 6 weeks · Wedge play</div>
+        <h3 class="play-name">RCM Wedge Launch</h3>
+        <div class="play-line"><strong>Trigger:</strong> State of RCM Productivity 2026 report ready for distribution.</div>
+        <div class="play-line"><strong>Channels:</strong> Ungated PDF launch (W1) → HFMA advisory submission (W1) → role-based LP live (W2) → AAPC + AHIMA network distribution (W3) → healthcare BPO publication PR (W4) → founder LinkedIn series (W5-6).</div>
+        <div class="play-line"><strong>Assets:</strong> 30-page report, role-based productivity calculator, 6 LP variants per RCM role, PR kit, founder content series.</div>
+        <div class="play-line"><strong>Owner:</strong> Content (report) + Marketing (distribution) + Founder (advisory).</div>
+        <div class="play-line"><strong>KPI:</strong> 500 downloads · 15 RCM-tagged SQLs · 2 HFMA engagements within 90 days.</div>
+      </div>
+
+      <div class="play-card">
+        <div class="play-meta"><span class="ws-tag">WS A</span> · ongoing · SEO play</div>
+        <h3 class="play-name">Comparison Page Domination</h3>
+        <div class="play-line"><strong>Trigger:</strong> Workstream A always-on. Refresh quarterly.</div>
+        <div class="play-line"><strong>Channels:</strong> 8 comparison pages live (Time Doctor, Hubstaff, ActivTrak, Insightful, Teramind, Toggl, Harvest, We360) → AEO refresh per page → schema markup → linked from search ads.</div>
+        <div class="play-line"><strong>Assets:</strong> 8 long-form comparison pages (3K+ words each), structured FAQ schema, machine-readable specs JSON.</div>
+        <div class="play-line"><strong>Owner:</strong> SEO + Content + Product (specs).</div>
+        <div class="play-line"><strong>KPI:</strong> Top 3 ranking for "[competitor] alternative" queries within 6 months. AEO citation share 30%+ on each.</div>
+      </div>
+
+      <div class="play-card b">
+        <div class="play-meta"><span class="ws-tag">WS B</span> · ongoing · Trojan Horse</div>
+        <h3 class="play-name">Mentor Circle Activation</h3>
+        <div class="play-line"><strong>Trigger:</strong> Founders join 30-50 BPO + AI advisory communities and Slack groups.</div>
+        <div class="play-line"><strong>Channels:</strong> Founder mentor positioning in Everest Group networks → BPO ops Slack groups → AI builder communities → ex-Genpact/ex-Wipro circles → consultant office hours.</div>
+        <div class="play-line"><strong>Assets:</strong> Founder bios, 1-page POV docs, Calendly for office hours, mentor playbook.</div>
+        <div class="play-line"><strong>Owner:</strong> Founders (presence) + Marketing (operations).</div>
+        <div class="play-line"><strong>KPI:</strong> 30 active mentor relationships · 8 prescribed deals / quarter (consultant referrals).</div>
+      </div>
+
+      <div class="play-card b">
+        <div class="play-meta"><span class="ws-tag">WS B</span> · ongoing · AEO play</div>
+        <h3 class="play-name">AEO Domination · 90-day sprint</h3>
+        <div class="play-line"><strong>Trigger:</strong> 12-month head start window before category catches up.</div>
+        <div class="play-line"><strong>Channels:</strong> Pricing JSON shipped (W1-2) → FAQ schema across 30 pages (W3-4) → 8 deep technical docs published (W5-8) → comparison page AEO refresh (W9-10) → Share of Model baseline measured (W11-12).</div>
+        <div class="play-line"><strong>Assets:</strong> Structured pricing JSON, 30-page FAQ schema, 8 technical docs, refreshed comparison pages, monthly SoM dashboard.</div>
+        <div class="play-line"><strong>Owner:</strong> SEO + Engineering (schema) + Content + Marketing.</div>
+        <div class="play-line"><strong>KPI:</strong> Share of Model 1.2% baseline → 18% by month 12 across ChatGPT, Perplexity, Gemini, Claude.</div>
+      </div>
+
+      <div class="play-card">
+        <div class="play-meta"><span class="ws-tag">WS A</span> · 30 days · ABM strike</div>
+        <h3 class="play-name">Anti-Buyer Activation · Reddit Saint</h3>
+        <div class="play-line"><strong>Trigger:</strong> Reddit r/overemployed surveillance fatigue threads consistently active.</div>
+        <div class="play-line"><strong>Channels:</strong> Identified BPO employee threads (W1) → Privacy Mode + employee data view talking points (W1-4) → real-customer testimonials surfaced (W2-4) → fairness-feature narrative (W2-4) → indirect Flowace mentions in employee-positive context.</div>
+        <div class="play-line"><strong>Assets:</strong> Privacy Mode whitepaper (employee-facing), 6 fairness-feature one-pagers, real customer quotes (anonymized).</div>
+        <div class="play-line"><strong>Owner:</strong> Community + Marketing (no Founder presence).</div>
+        <div class="play-line"><strong>KPI:</strong> 10+ employee-positive Flowace mentions on r/overemployed in 90 days. Trial signup attribution from Reddit.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 — OUTREACH SEQUENCES -->
+<section class="tab-section" id="sequences">
+  <div class="container">
+    <span class="section-tag">05 · Outreach Sequences</span>
+    <h2>Six sequences. <span class="accent">One per ICP.</span></h2>
+    <p class="section-sub">Each ICP gets a calibrated multi-touch cadence. Each touch adds new information, never repeats. Email + LinkedIn + Call layered. Click any tab.</p>
+
+    <div class="seq-tabs">
+      <button class="seq-tab active" data-seq="bpo">BPO Ops Head · 12 days</button>
+      <button class="seq-tab" data-seq="it">IT Services · 12 days</button>
+      <button class="seq-tab" data-seq="rcm">Healthcare RCM · 14 days</button>
+      <button class="seq-tab" data-seq="coo">Modern COO · 30 days ABM</button>
+      <button class="seq-tab" data-seq="staffing">Staffing Founder · 7 days</button>
+      <button class="seq-tab" data-seq="legal">Legal/Accounting · 60 days</button>
+    </div>
+
+    <div class="seq-card" id="seq-card">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- 06 — 90-DAY ROADMAP -->
+<section class="tab-section" id="roadmap">
+  <div class="container">
+    <span class="section-tag">06 · 90-Day Roadmap</span>
+    <h2>Twelve weeks. <span class="accent">Week-by-week shipping.</span></h2>
+    <p class="section-sub">Day 30 is infrastructure. Day 60 is first conversions. Day 90 is the first BPO cohort closed plus the wedge launched.</p>
+
+    <div class="roadmap">
+      <div class="roadmap-month">
+        <div class="roadmap-month-tag">Days 1-30 · Infrastructure live</div>
+        <h3 class="roadmap-month-head">Month 1</h3>
+        <div class="roadmap-week"><strong>Week 1</strong>3 secondary domains purchased. DNS + SPF + DKIM + DMARC configured. Smartlead inboxes provisioned. Clay base table built with ICP schema.</div>
+        <div class="roadmap-week"><strong>Week 2</strong>Inbox warmup ramp begins. Clay enrichment columns activated (hiring, growth, tech stack, signals). 50 BPO accounts seeded into Clay.</div>
+        <div class="roadmap-week"><strong>Week 3</strong>Clay scoring formula calibrated. First-line and email-body AI columns generating. Comparison pages drafted (Time Doctor, Hubstaff first).</div>
+        <div class="roadmap-week"><strong>Week 4</strong>Smartlead campaigns active. First 100 outreach emails sent. Comparison pages live. GTM Repository v1 committed to github.</div>
+      </div>
+      <div class="roadmap-month">
+        <div class="roadmap-month-tag">Days 31-60 · First conversions</div>
+        <h3 class="roadmap-month-head">Month 2</h3>
+        <div class="roadmap-week"><strong>Week 5</strong>Sequence performance reviewed. First Margin Diagnostic booked. Founder LinkedIn content cadence established (3 posts/week per founder).</div>
+        <div class="roadmap-week"><strong>Week 6</strong>Thesis 1 (Transparency Premium) draft complete. Comparison pages indexed and ranking. ABM Tier 2 list scoped (50 Modern Services COO accounts).</div>
+        <div class="roadmap-week"><strong>Week 7</strong>Thesis 1 launched. Founder content series begins. 25 Margin Diagnostics booked. AEO sprint begins (pricing JSON, FAQ schema).</div>
+        <div class="roadmap-week"><strong>Week 8</strong>50 Margin Diagnostics booked. Thesis 1 distribution complete. First Tier 2 ABM accounts touched. Mentor circle outreach begins.</div>
+      </div>
+      <div class="roadmap-month">
+        <div class="roadmap-month-tag">Days 61-90 · Wedge launch + cohort close</div>
+        <h3 class="roadmap-month-head">Month 3</h3>
+        <div class="roadmap-week"><strong>Week 9</strong>State of RCM Productivity 2026 report finalized. HFMA + RAC Monitor advisory submission. RCM-specific LP live.</div>
+        <div class="roadmap-week"><strong>Week 10</strong>RCM report distributed (250+ downloads target). First BPO cohort enters close cycle (5-8 deals).</div>
+        <div class="roadmap-week"><strong>Week 11</strong>Share of Model baseline measured across ChatGPT, Perplexity, Gemini, Claude. AEO sprint W11 review.</div>
+        <div class="roadmap-week"><strong>Week 12</strong>First BPO cohort closed (target: 5+ deals). Q1 retro. Q2 plan locked. Rebalancing rules trigger first review.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 — KPI HIERARCHY -->
+<section class="tab-section" id="kpis">
+  <div class="container">
+    <span class="section-tag">07 · KPI Hierarchy</span>
+    <h2>What gets measured. <span class="accent">What gets adjusted.</span></h2>
+    <p class="section-sub">Pipeline KPIs reviewed weekly. Brand KPIs reviewed monthly. Wedge KPIs reviewed quarterly. Each KPI has a target and a review cadence.</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-head">Pipeline · Workstream A</div>
+        <div class="kpi-row"><span class="kpi-name">Margin Diagnostics booked</span><span class="kpi-target">25 / quarter</span><span class="kpi-period">weekly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Demo show rate</span><span class="kpi-target">>70%</span><span class="kpi-period">weekly</span></div>
+        <div class="kpi-row"><span class="kpi-name">BPO close rate</span><span class="kpi-target">>35%</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Cycle length</span><span class="kpi-target"><45 days</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">ARR by ICP</span><span class="kpi-target">tracked</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">CAC by ICP</span><span class="kpi-target"><$3K BPO</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Pipeline coverage</span><span class="kpi-target">3x quarterly target</span><span class="kpi-period">monthly</span></div>
+      </div>
+      <div class="kpi-card b">
+        <div class="kpi-head">Brand · Workstream B</div>
+        <div class="kpi-row"><span class="kpi-name">Share of Model · ChatGPT</span><span class="kpi-target">6x by M12</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Share of Model · Perplexity</span><span class="kpi-target">6x by M12</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Share of Model · Gemini</span><span class="kpi-target">6x by M12</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Share of Model · Claude</span><span class="kpi-target">6x by M12</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Founder LI engagement</span><span class="kpi-target">5K avg / post</span><span class="kpi-period">weekly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Mentor circle introductions</span><span class="kpi-target">3 / month</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Thesis reach</span><span class="kpi-target">50K impressions / thesis</span><span class="kpi-period">per launch</span></div>
+        <div class="kpi-row"><span class="kpi-name">ABM accounts touched</span><span class="kpi-target">25 / qtr</span><span class="kpi-period">monthly</span></div>
+      </div>
+      <div class="kpi-card c">
+        <div class="kpi-head">Wedge · Workstream C</div>
+        <div class="kpi-row"><span class="kpi-name">RCM report downloads</span><span class="kpi-target">500 / qtr</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">RCM-tagged SQLs</span><span class="kpi-target">15 / qtr</span><span class="kpi-period">monthly</span></div>
+        <div class="kpi-row"><span class="kpi-name">HFMA engagements</span><span class="kpi-target">2 / qtr</span><span class="kpi-period">quarterly</span></div>
+        <div class="kpi-row"><span class="kpi-name">RAC Monitor engagements</span><span class="kpi-target">1 / qtr</span><span class="kpi-period">quarterly</span></div>
+        <div class="kpi-row"><span class="kpi-name">RCM cycle length</span><span class="kpi-target"><60 days</span><span class="kpi-period">quarterly</span></div>
+        <div class="kpi-row"><span class="kpi-name">RCM win rate</span><span class="kpi-target">>40%</span><span class="kpi-period">quarterly</span></div>
+        <div class="kpi-row"><span class="kpi-name">Annual republish cadence</span><span class="kpi-target">on schedule</span><span class="kpi-period">annual</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 — ASSET MATRIX -->
+<section class="tab-section" id="assets">
+  <div class="container">
+    <span class="section-tag">08 · Asset Matrix</span>
+    <h2>What ships. <span class="accent">When. By whom.</span></h2>
+    <p class="section-sub">Year 1 deliverables across the three workstreams. Each asset has a workstream owner, a quarter, and an explicit role in the engine.</p>
+
+    <table class="assets">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Workstream</th>
+          <th>Quarter</th>
+          <th>Role in engine</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>BPO/KPO LP (mobile-first, 8 sections)</td><td><span class="ws-pill">A</span></td><td><span class="qtr-pill">Q1 W1-4</span></td><td>Primary persona LP. Margin Diagnostic CTA. SEO + comparison spine.</td></tr>
+        <tr><td>5 LP variants (IT, RCM, COO, Staffing, Legal)</td><td><span class="ws-pill">A</span> <span class="ws-pill c">C</span></td><td><span class="qtr-pill">Q1 W3-8</span></td><td>One LP per Tier 1-3 ICP. Same architecture. Different angle.</td></tr>
+        <tr><td>8 comparison pages (vs Time Doctor, Hubstaff, etc.)</td><td><span class="ws-pill">A</span></td><td><span class="qtr-pill">Q1 W3-8</span></td><td>Decision-stage capture. AEO citation play. SEO ranking.</td></tr>
+        <tr><td>Smartlead campaigns × 6 (one per ICP)</td><td><span class="ws-pill">A</span></td><td><span class="qtr-pill">Q1 W2-4</span></td><td>Outbound engine. 400-500 emails/day starting capacity.</td></tr>
+        <tr><td>Margin Diagnostic deck + delivery process</td><td><span class="ws-pill">A</span></td><td><span class="qtr-pill">Q1 W4</span></td><td>Wedge offer. 30-min, 3-page report. Reframes demo as value-delivery.</td></tr>
+        <tr><td>Thesis 1: Transparency Premium (12-page)</td><td><span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q1 W6-8</span></td><td>Reframe-and-publish. Vocabulary capture. Founder LI launch.</td></tr>
+        <tr><td>Thesis 2: GCC + AI Economy (30-page)</td><td><span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q2</span></td><td>Founder-bylined strategic essay. Substack serialization.</td></tr>
+        <tr><td>Thesis 3: State of RCM Productivity 2026</td><td><span class="ws-pill c">C</span></td><td><span class="qtr-pill">Q3 W9</span></td><td>Wedge centerpiece. Ungated PDF. HFMA submission.</td></tr>
+        <tr><td>Founder LinkedIn content cadence (3/wk × 2 founders)</td><td><span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q1 W5-ongoing</span></td><td>Brand surface. Saint voice. Mentor positioning support.</td></tr>
+        <tr><td>10 sales battlecards (4 formats)</td><td><span class="ws-pill">A</span></td><td><span class="qtr-pill">Q2 W1-4</span></td><td>Sales enablement. Updated within 30 min of competitive deals (via SOAP).</td></tr>
+        <tr><td>SOAP Assessment Tool v1 (Notion + Claude Code)</td><td><span class="ws-pill">A</span> <span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q1 W4</span></td><td>Sales-marketing knowledge bridge. Routes to repository.</td></tr>
+        <tr><td>GTM Repository v1 (12 markdown files in github)</td><td><span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q1 W4</span></td><td>Institutional knowledge as code. Claude reads on every session.</td></tr>
+        <tr><td>AEO bundle: pricing JSON + FAQ schema + deep docs</td><td><span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q2 W7-12</span></td><td>Share of Model investment. 12-month head start.</td></tr>
+        <tr><td>Privacy Mode whitepaper</td><td><span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q2</span></td><td>Anti-Buyer Activation. Employee-side proof. Reddit Saint surface.</td></tr>
+        <tr><td>Mentor circle playbook + founder bios</td><td><span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q1 W7-8</span></td><td>Trojan Horse Distribution. 30-50 advisor relationships.</td></tr>
+        <tr><td>Role-based productivity calculator (RCM)</td><td><span class="ws-pill c">C</span></td><td><span class="qtr-pill">Q3 W10</span></td><td>Wedge lead-magnet. Email capture below fold.</td></tr>
+        <tr><td>Hook Model UI + Eyes/Brain/Face product roadmap</td><td><span class="ws-pill">A</span> <span class="ws-pill b">B</span></td><td><span class="qtr-pill">Q2-Q4</span></td><td>Year-2 product narrative. Earns "employees endorse" claim.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 09 — RACI -->
+<section class="tab-section" id="raci">
+  <div class="container">
+    <span class="section-tag">09 · RACI</span>
+    <h2>Who owns what.</h2>
+    <p class="section-sub">Six functions across the GTM engine. R = Responsible (does the work). A = Accountable (owns the outcome). C = Consulted. I = Informed.</p>
+
+    <table class="raci">
+      <thead>
+        <tr>
+          <th>Activity</th>
+          <th>PMM</th>
+          <th>SDR / AE</th>
+          <th>Founder</th>
+          <th>Content</th>
+          <th>Engineering</th>
+          <th>CSM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Clay scoring + ICP refinement</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark i">I</span></td><td><span class="raci-mark i">I</span></td><td></td><td></td></tr>
+        <tr><td>Smartlead sequences + outbound</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark i">I</span></td><td><span class="raci-mark c">C</span></td><td></td><td></td></tr>
+        <tr><td>Margin Diagnostic delivery</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark c">C</span></td><td></td><td></td></tr>
+        <tr><td>Founder-led demos</td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td></td><td></td><td></td></tr>
+        <tr><td>Comparison pages + SEO</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark i">I</span></td><td><span class="raci-mark i">I</span></td><td><span class="raci-mark r">R</span></td><td></td><td></td></tr>
+        <tr><td>Reframe theses production</td><td><span class="raci-mark c">C</span></td><td></td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td></td><td></td></tr>
+        <tr><td>Founder LinkedIn content</td><td><span class="raci-mark c">C</span></td><td></td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td></td><td></td></tr>
+        <tr><td>Mentor circle activation</td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark i">I</span></td><td><span class="raci-mark a">A</span></td><td></td><td></td><td></td></tr>
+        <tr><td>AEO + Share of Model tracking</td><td><span class="raci-mark a">A</span></td><td></td><td><span class="raci-mark i">I</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark c">C</span></td><td></td></tr>
+        <tr><td>Pricing JSON + machine-readable docs</td><td><span class="raci-mark c">C</span></td><td></td><td></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark a">A</span></td><td></td></tr>
+        <tr><td>SOAP Assessment Tool</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark c">C</span></td><td></td><td><span class="raci-mark r">R</span></td><td></td></tr>
+        <tr><td>GTM Repository maintenance</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark c">C</span></td><td></td><td></td></tr>
+        <tr><td>RCM wedge launch</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark r">R</span></td><td></td><td></td></tr>
+        <tr><td>Trial onboarding + activation</td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark i">I</span></td><td></td><td><span class="raci-mark c">C</span></td><td><span class="raci-mark a">A</span></td></tr>
+        <tr><td>Win-loss interviews + feedback loop</td><td><span class="raci-mark a">A</span></td><td><span class="raci-mark r">R</span></td><td><span class="raci-mark c">C</span></td><td></td><td></td><td><span class="raci-mark c">C</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 10 — BUDGET DETAIL -->
+<section class="tab-section" id="budget">
+  <div class="container">
+    <span class="section-tag">10 · Budget Detail</span>
+    <h2>$240K annual. <span class="accent">Per channel. Per quarter.</span></h2>
+    <p class="section-sub">Top-line by workstream is on the deck. The detail below is what each rail spends on what, by quarter. Front-loaded into Q1 to build infrastructure.</p>
+
+    <div class="budget-detail">
+      <div class="budget-detail-head">Line item</div>
+      <div class="budget-detail-head">Workstream</div>
+      <div class="budget-detail-head">Quarter</div>
+      <div class="budget-detail-head" style="text-align: right;">Annual ($)</div>
+
+      <div class="budget-row"><span class="item">Google search ads (intent capture)</span><span class="ws">A</span><span class="qtr">Q1-Q4 ongoing</span><span class="amt">$48,000</span></div>
+      <div class="budget-row"><span class="item">LinkedIn ads (retargeting + ICP strike)</span><span class="ws">A B</span><span class="qtr">Q1-Q4 ongoing</span><span class="amt">$24,000</span></div>
+      <div class="budget-row"><span class="item">Smartlead + Clay (outbound tooling)</span><span class="ws">A</span><span class="qtr">Q1-Q4</span><span class="amt">$8,400</span></div>
+      <div class="budget-row"><span class="item">Domain + DNS infrastructure</span><span class="ws">A</span><span class="qtr">Q1</span><span class="amt">$1,200</span></div>
+      <div class="budget-row"><span class="item">SDR contractor (part-time, 20h/wk)</span><span class="ws">A</span><span class="qtr">Q1-Q4</span><span class="amt">$36,000</span></div>
+      <div class="budget-row"><span class="item">Comparison page production (8 pages)</span><span class="ws">A</span><span class="qtr">Q1</span><span class="amt">$2,400</span></div>
+
+      <div class="budget-row"><span class="item">Thesis production (3 theses + design)</span><span class="ws">B</span><span class="qtr">Q1-Q3</span><span class="amt">$18,000</span></div>
+      <div class="budget-row"><span class="item">Founder LinkedIn content production</span><span class="ws">B</span><span class="qtr">Q1-Q4 ongoing</span><span class="amt">$24,000</span></div>
+      <div class="budget-row"><span class="item">ABM tooling (Apollo + Clay enrich)</span><span class="ws">B</span><span class="qtr">Q1-Q4</span><span class="amt">$6,000</span></div>
+      <div class="budget-row"><span class="item">PR retainer (publication outreach)</span><span class="ws">B</span><span class="qtr">Q2-Q4</span><span class="amt">$12,000</span></div>
+      <div class="budget-row"><span class="item">Conference + advisor circle</span><span class="ws">B</span><span class="qtr">Q2-Q4</span><span class="amt">$10,000</span></div>
+
+      <div class="budget-row"><span class="item">RCM report (research + design + production)</span><span class="ws">C</span><span class="qtr">Q2-Q3</span><span class="amt">$18,000</span></div>
+      <div class="budget-row"><span class="item">HFMA + RAC Monitor placement</span><span class="ws">C</span><span class="qtr">Q3-Q4</span><span class="amt">$8,000</span></div>
+      <div class="budget-row"><span class="item">Role-based productivity calculator (build)</span><span class="ws">C</span><span class="qtr">Q3</span><span class="amt">$4,000</span></div>
+
+      <div class="budget-row"><span class="item">HubSpot CRM (1-100 contacts)</span><span class="ws">A B C</span><span class="qtr">Q1-Q4</span><span class="amt">$3,600</span></div>
+      <div class="budget-row"><span class="item">AEO monitoring tooling</span><span class="ws">B</span><span class="qtr">Q1-Q4</span><span class="amt">$4,800</span></div>
+      <div class="budget-row"><span class="item">Notion + Claude Code (SOAP, repo)</span><span class="ws">A B</span><span class="qtr">Q1-Q4</span><span class="amt">$2,400</span></div>
+      <div class="budget-row"><span class="item">Misc tooling + buffer</span><span class="ws">A B C</span><span class="qtr">Q1-Q4</span><span class="amt">$9,200</span></div>
+
+      <div class="budget-row" style="background: var(--ink); color: var(--bg); border-radius: 8px;">
+        <span class="item" style="color: var(--bg);"><strong>TOTAL ANNUAL</strong></span>
+        <span class="ws" style="color: var(--orange);">All</span>
+        <span class="qtr" style="color: rgba(251,246,238,0.6);">Q1-Q4</span>
+        <span class="amt" style="color: var(--orange);">$240,000</span>
+      </div>
+    </div>
+
+    <p style="margin-top: 24px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-3); line-height: 1.6;">
+      <strong style="color: var(--ink);">Quarter-by-quarter spend curve:</strong> Q1 ~$72K (infrastructure heavy). Q2 ~$60K (content + ABM). Q3 ~$60K (RCM wedge launch). Q4 ~$48K (efficiency tuning). Front-loaded by design.
+    </p>
+  </div>
+</section>
+
+<!-- 11 — REBALANCING RULES -->
+<section class="tab-section" id="rules">
+  <div class="container">
+    <span class="section-tag">11 · Rebalancing Rules</span>
+    <h2>When the allocation shifts.</h2>
+    <p class="section-sub">Budget is not static. Allocation rebalances monthly based on three signals. Rules are explicit so the call is not a gut decision.</p>
+
+    <ul class="rules-list">
+      <li>
+        <strong>Rule 1 · CAC by ICP</strong>
+        IF <code>CAC(BPO) > 1.5x target CAC</code> for two consecutive months, shift 5% from WS A to WS B. Search is saturated, brand needs to feed. Reverse if CAC drops below 1.0x.
+      </li>
+      <li>
+        <strong>Rule 2 · Share of Model</strong>
+        IF <code>Share of Model</code> across the four major engines drops month-over-month, shift 5% to WS B AEO investment. Compounding asset, hard to re-buy retroactively.
+      </li>
+      <li>
+        <strong>Rule 3 · Wedge ROI</strong>
+        IF <code>RCM-tagged pipeline / WS C spend</code> < 3x target, redirect 50% of WS C to WS A while keeping the State of RCM report production live (long-tail asset).
+      </li>
+      <li>
+        <strong>Rule 4 · Tier 2 cycle length</strong>
+        IF Tier 2 (Modern Services COO) cycle exceeds 9 months for three consecutive cohorts, reallocate WS B from broad founder content to peer-COO ABM only.
+      </li>
+      <li>
+        <strong>Rule 5 · Outbound deliverability</strong>
+        IF open rate drops below 40% on two domains, pause new sequences, run domain audit, do not scale until baseline restored.
+      </li>
+      <li>
+        <strong>Rule 6 · Margin Diagnostic conversion</strong>
+        IF Diagnostic-to-demo conversion falls below 35%, refresh the Diagnostic deck and the Margin model. Sales review monthly.
+      </li>
+      <li>
+        <strong>Rule 7 · ABM list refresh</strong>
+        Tier 2 ABM accounts refreshed quarterly. Inactive accounts (no engagement in 60 days) rotated out, replaced from advisor referrals.
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12 — FEEDBACK LOOPS -->
+<section class="tab-section" id="loops" style="border-bottom: none; padding-bottom: 80px;">
+  <div class="container">
+    <span class="section-tag">12 · Feedback Loops</span>
+    <h2>How the system learns.</h2>
+    <p class="section-sub">Three loops feed the engine. Each runs at a different cadence. Together they turn every closed deal into the next deal's advantage.</p>
+
+    <div class="loops-grid">
+      <div class="loop-card-2">
+        <h4>Loop 1 · Closed-deal feedback (monthly)</h4>
+        <div class="loop-flow-mini">
+          <span class="step">Closed-won + closed-lost</span><span class="arrow">→</span><span class="step">SOAP records reviewed</span><span class="arrow">→</span><span class="step">Pattern extraction</span><span class="arrow">→</span><span class="step">Clay scoring weights updated</span><span class="arrow">→</span><span class="step">Next cohort</span>
+        </div>
+        <p>Every closed deal feeds Clay. Win-loss patterns recalibrate the scoring formula. Lost deals reveal which signals were over-weighted. Won deals confirm which triggers are predictive. Loop runs first week of every month.</p>
+      </div>
+      <div class="loop-card-2 b">
+        <h4>Loop 2 · Repository update (weekly)</h4>
+        <div class="loop-flow-mini">
+          <span class="step">SOAP records</span><span class="arrow">→</span><span class="step">positioning.md</span><span class="arrow">→</span><span class="step">battlecards.md</span><span class="arrow">→</span><span class="step">signal-library.md</span><span class="arrow">→</span><span class="step">LP copy + AEO content</span>
+        </div>
+        <p>SOAP records from sales calls flow into the GTM Repository every Friday. Claude reviews and drafts updates to positioning, battlecards, and signal library. PMM reviews and merges. After 12 months, the repo is the moat. Replacing the team does not break the system.</p>
+      </div>
+      <div class="loop-card-2 c">
+        <h4>Loop 3 · Brand surface compounding (quarterly)</h4>
+        <div class="loop-flow-mini">
+          <span class="step">Share of Model measured</span><span class="arrow">→</span><span class="step">AEO content priorities</span><span class="arrow">→</span><span class="step">Reframe-and-publish queue</span><span class="arrow">→</span><span class="step">Mentor circle prescriptions</span><span class="arrow">→</span><span class="step">Inbound demand</span>
+        </div>
+        <p>Share of Model measured monthly, reviewed quarterly. Drops trigger AEO content investment. Wins justify deeper repository investment. Mentor circle prescriptions tracked back to deals via SOAP. The brand surface compounds independently of paid acquisition.</p>
+      </div>
+      <div class="loop-card-2">
+        <h4>Loop 4 · Cross-workstream demand handoff (continuous)</h4>
+        <div class="loop-flow-mini">
+          <span class="step">A outbound</span><span class="arrow">→</span><span class="step">B retargeting</span><span class="arrow">→</span><span class="step">B founder content</span><span class="arrow">→</span><span class="step">A inbound</span><span class="arrow">→</span><span class="step">C wedge nurture</span><span class="arrow">→</span><span class="step">A close</span>
+        </div>
+        <p>A's outbound seeds B's retargeting audience. B's founder content reaches the buyer's CFO peer. Peer references seed A's inbound. C's wedge content drives healthcare-adjacent BPOs into A's funnel. Loop runs continuously.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="annotation-bar">
+  <div><span class="label">ARTIFACT 3 · GTM OPERATING SYSTEM</span> · Flowace PMM Assignment · 12 sections</div>
+  <div><a href="#" onclick="document.querySelector('.annotation-bar').style.display='none'; document.body.style.paddingBottom='0'; return false;">hide ↗</a></div>
+</div>
+
+<script>
+// SEQUENCES
+const SEQUENCES = {
+  bpo: {
+    title: 'BPO Ops Head · 12-day cadence',
+    meta: '<strong>Trigger:</strong> Hiring spike (50+ agents) + US client mention in last 30 days',
+    rows: [
+      ['D1', 'Email', '<em>"quick one on your delivery ops"</em> — Names hiring push, anchors on margin compression. 60 words.'],
+      ['D2-3', 'LinkedIn', 'Profile view + soft connect. Notes scaling delivery, asks how productivity visibility is handled today.'],
+      ['D4', 'Email', 'Follow-up 1. Pain escalation: "15-30% of tracked hours are not actually productive." Specific. Loss-framed.'],
+      ['D5', 'Call', 'First call. Pattern → Question → Silence. "Most BPO teams we speak to are losing 15-20% productivity. Curious how you are tracking that today?"'],
+      ['D7', 'LinkedIn', 'Message after connect. "What we are seeing across BPO teams: tracking exists, visibility does not." One insight, no pitch.'],
+      ['D9', 'Email', 'Follow-up 2. Competitor wedge if Time Doctor detected. "Reports are good, but not usable in live ops. We have been fixing that layer specifically."'],
+      ['D11', 'Call', 'Second call. "Quick follow-up. Are you seeing productivity issues in real time, or only after reports?"'],
+      ['D13', 'Email', 'Breakup. "Closing this out. If margin leakage or client reporting becomes a priority, happy to show what others are doing."']
+    ]
+  },
+  it: {
+    title: 'IT Services Delivery Head · 12-day cadence',
+    meta: '<strong>Trigger:</strong> Senior engineer hiring spike + sprint-health concerns in public posts',
+    rows: [
+      ['D1', 'Email', '<em>"sprint capacity question"</em> — Names sprint slippage. Frames as capacity intelligence, not surveillance. 60 words.'],
+      ['D2-3', 'LinkedIn', 'Connect. References Jira/Azure DevOps stack. Asks about sprint health visibility.'],
+      ['D4', 'Email', 'Follow-up. "Senior engineers leave when burnout pattern is invisible. Burnout Risk view in our Productivity Quadrant flags it 6 weeks earlier."'],
+      ['D5', 'Call', 'First call. "Are you seeing sprint slippage in real time, or only at retro?"'],
+      ['D7', 'LinkedIn', 'Privacy Mode message. "Engineering culture and tracking is a real tension. We default to Interactive Mode for engineering teams. Worth a 10-min walkthrough?"'],
+      ['D9', 'Email', 'Sprint Capacity Diagnostic offer. 30 min, no demo. Maps your team sprint health.'],
+      ['D11', 'Call', 'Second call. Talks to Tarun (CTO) availability if technical depth needed.'],
+      ['D13', 'Email', 'Breakup. "If sprint capacity ever becomes a priority, happy to share what other engineering delivery teams are doing."']
+    ]
+  },
+  rcm: {
+    title: 'Healthcare RCM Operations · 14-day cadence',
+    meta: '<strong>Trigger:</strong> HIPAA mentions in JD + US client audit prep + denial-resolution role hires',
+    rows: [
+      ['D1', 'Email', '<em>"RCM productivity benchmark question"</em> — Offers State of RCM Productivity 2026 report (ungated). No pitch. Authority-led.'],
+      ['D3', 'LinkedIn', 'Connect with founder. References specific US healthcare client mention. Authority frame.'],
+      ['D5', 'Email', 'Follow-up. Names denial-resolution velocity. "Most India RCM BPOs measure activity. Top 10% measure resolution velocity."'],
+      ['D7', 'Call', 'First call. "How are you measuring productivity across billers, AR analysts, and denial specialists today?"'],
+      ['D9', 'Email', 'Role-based productivity calculator offer. Email + role mix produces benchmarks.'],
+      ['D11', 'LinkedIn', 'HFMA event reference if relevant. Or peer RCM Ops Head reference offer.'],
+      ['D13', 'Call', 'Second call. Compliance + audit-readiness focus. ISO 27001 + on-prem options.'],
+      ['D14', 'Email', 'Soft close. Audit-readiness diagnostic in 30 days. Specific to your client + role mix.']
+    ]
+  },
+  coo: {
+    title: 'Modern Services COO · 30-day ABM cadence',
+    meta: '<strong>Trigger:</strong> Board pressure on workforce ROI + hybrid policy announcement + ActivTrak vendor evaluation signal',
+    rows: [
+      ['W1', 'LinkedIn', 'Founder mentor circle prescriptions. Indirect reach via advisor introductions.'],
+      ['W1', 'Display', 'Retargeting from earlier outbound or thesis reach. Insight-led, no product pitch.'],
+      ['W2', 'Email', 'Founder-bylined email referencing the ROI question explicitly. Thesis 1 (Transparency Premium) attached.'],
+      ['W2', 'LinkedIn', 'Founder DM with the thesis link. Personal note on COO-specific findings.'],
+      ['W3', 'Email', 'Peer COO reference offer. "5 COOs running Flowace at your scale."'],
+      ['W3', 'Call', 'Founder-led, 30 min. Frames the workforce ROI question. Shares Privacy Mode whitepaper.'],
+      ['W4', 'Email', 'Workforce ROI Diagnostic offer. CFO-grade analysis. Modeled on similar org structure.'],
+      ['W4', 'Call', 'Second call if Diagnostic accepted. Otherwise, soft close + retarget for next cycle.']
+    ]
+  },
+  staffing: {
+    title: 'Staffing Founder · 7-day cadence (founder-immediate)',
+    meta: '<strong>Trigger:</strong> Hiring 2+ recruiters in 60 days + retainer-client mentions',
+    rows: [
+      ['D1', 'Email', '<em>"underbilling question"</em> — "Most staffing agencies under-bill 15-20%. Want a quick audit?" Founder-direct, blunt.'],
+      ['D2', 'LinkedIn', 'Connect. Founder-to-founder note.'],
+      ['D3', 'Email', 'Recruiter Productivity Audit offer. 30 min, free. Theirs to keep.'],
+      ['D4', 'Call', 'First call. "Are all client hours being billed accurately right now?"'],
+      ['D5', 'Email', 'Case study: peer staffing agency recovered 18% via auto-capture in 30 days.'],
+      ['D7', 'Call', 'Second call. Founder-led close. 7-day deployment commitment.']
+    ]
+  },
+  legal: {
+    title: 'Legal/Accounting Partner · 60-day document-led cadence',
+    meta: '<strong>Trigger:</strong> Realization rate review + on-prem requirements + partner-track hiring',
+    rows: [
+      ['D1', 'Email', 'Realization Rate Audit Framework PDF offered. No pitch. Authority document.'],
+      ['D7', 'Email', 'Follow-up. "Did you find the framework useful? Three partners we worked with sent it to their managing partner the same week."'],
+      ['D14', 'LinkedIn', 'Connect. References firm size + practice area. No pitch.'],
+      ['D21', 'Email', 'Privacy + on-prem whitepaper. Confidentiality posture. Data residency.'],
+      ['D30', 'Call', 'First call. "What is your realization rate today? What is your target?"'],
+      ['D40', 'Email', 'Peer firm reference. Same size, same practice area.'],
+      ['D50', 'Call', 'Second call if engaged. Otherwise, content nurture continues for 6 months.'],
+      ['D60', 'Email', 'Soft close. Quarterly check-in cadence offered. Document-led nurture.']
+    ]
+  }
+};
+
+const seqCard = document.getElementById('seq-card');
+function renderSeq(key) {
+  const s = SEQUENCES[key];
+  seqCard.innerHTML = `
+    <div class="seq-meta">${s.meta}</div>
+    <div style="font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--ink);">${s.title}</div>
+    ${s.rows.map(r => `
+      <div class="seq-row">
+        <div class="seq-day">${r[0]}</div>
+        <div class="seq-channel">${r[1]}</div>
+        <div class="seq-text">${r[2]}</div>
+      </div>
+    `).join('')}
+  `;
+}
+renderSeq('bpo');
+document.querySelectorAll('.seq-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.seq-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderSeq(tab.dataset.seq);
+  });
+});
+
+// TOC scroll spy
+const tocLinks = document.querySelectorAll('.toc-link');
+const sections = document.querySelectorAll('.tab-section');
+function updateActiveLink() {
+  let active = sections[0];
+  const scrollPos = window.scrollY + 100;
+  sections.forEach(s => {
+    if (s.offsetTop <= scrollPos) active = s;
+  });
+  tocLinks.forEach(l => l.classList.remove('active'));
+  const link = document.querySelector(`.toc-link[href="#${active.id}"]`);
+  if (link) link.classList.add('active');
+}
+window.addEventListener('scroll', updateActiveLink);
+updateActiveLink();
+</script>
+
+</body>
+</html>
